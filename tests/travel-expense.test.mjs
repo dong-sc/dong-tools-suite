@@ -44,7 +44,7 @@ test("legacy backups and optional commute times survive validation", () => {
 
 test("receipt dates remain, commute times are optional and activity times appear only at the start", () => {
   const leg = { ...day.legs[0], departureTime: "08:15" };
-  assert.match(context.info(day, leg), /2026\/09\/12/);
+  assert.match(context.info(day, leg), /115 年 9 月 12 日/);
   assert.match(context.info(day, leg), /08:15/);
   assert.doesNotMatch(context.info(day, leg), /10:00|17:00|Meeting|抵達/);
   assert.doesNotMatch(context.info(day, day.legs[0]), /出發|抵達/);
@@ -58,4 +58,12 @@ test("receipt dates remain, commute times are optional and activity times appear
   context.page(doc, day, true);
   assert.match(pages[0].innerHTML, /Meeting.*10:00–17:00/);
   assert.doesNotMatch(pages[1].innerHTML, /Meeting|10:00|17:00/);
+});
+
+test("printed sheets use the ROC calendar", () => {
+  assert.equal(context.rocDate("2026-09-12"), "115 年 9 月 12 日");
+  assert.equal(
+    context.rocDate("2026-09-12", true),
+    "中華民國 115 年 9 月 12 日",
+  );
 });
