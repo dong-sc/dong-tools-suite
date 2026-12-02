@@ -20,6 +20,7 @@ const {
   issues,
   validate,
   receiptHTML,
+  wmText,
   stored,
 } = context;
 
@@ -158,13 +159,43 @@ test("printed receipt carries the legal elements and escapes input", () => {
     profile(),
     "",
   );
-  assert.match(out, /新臺幣<\/span><strong>貳萬元整/);
+  assert.match(out, /新臺幣<\/span><strong[^>]*>貳萬元整/);
   assert.match(out, /年會活動攝影/);
   assert.match(out, /A123456789/);
   assert.match(out, /中華民國　115　年　11　月　23　日/);
   assert.match(out, /&lt;b&gt;單位&lt;\/b&gt;/);
   assert.doesNotMatch(out, /<b><b>/);
   assert.match(out, /22099131/);
+});
+
+test("attachments print on their own page with a purpose watermark", () => {
+  const plain = receiptHTML(receipt(), profile(), "");
+  assert.doesNotMatch(plain, /att-sheet/);
+  assert.match(plain, /僅供某某基金會辦理本筆給付/);
+  const out = receiptHTML(receipt(), profile(), "", {
+    idFront: "data:image/jpeg;base64,AA",
+    passbook: "data:image/jpeg;base64,BB",
+  });
+  assert.match(out, /附件：身分證正面、存摺封面影本/);
+  assert.match(out, /class="sheet att-sheet"/);
+  assert.match(out, /身分證正面影本/);
+  assert.doesNotMatch(out, /身分證反面影本/);
+  assert.equal(
+    wmText(receipt()),
+    "僅供 某某基金會「年會活動攝影」領據使用　他用無效　115.11.23",
+  );
+});
+
+test("optional payee fields are left off the print", () => {
+  const out = receiptHTML(receipt(), profile(), "");
+  assert.doesNotMatch(out, /電子郵件|匯款銀行/);
+  const full = receiptHTML(
+    receipt(),
+    profile({ email: "a@b.tw", account: "123", bankName: "700 郵局" }),
+    "",
+  );
+  assert.match(full, /<th>電子郵件<\/th><td colspan="3">a@b.tw/);
+  assert.match(full, /rowspan="5"/);
 });
 
 test("backups validate and sensitive fields are not stored unless remembered", () => {
