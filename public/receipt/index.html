@@ -36,7 +36,10 @@ h1{font-size:36px;line-height:1.35;letter-spacing:.03em}h1 span{font-weight:400;
 .hero>p:last-child{color:var(--muted);font-size:13px;margin-top:10px;max-width:720px}
 .tool-identity{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#4c4f40;font-size:16px;font-weight:650}.tool-identity img{width:48px;height:48px;flex-shrink:0}
 .flow{display:flex;gap:24px;font-size:12px;color:var(--muted);margin:0 0 20px;flex-wrap:wrap}.flow b{color:var(--accent);margin-right:7px;font-size:11px}
-.privacy{font-size:12px;color:var(--muted);border-left:2px solid #c3c6a8;padding-left:12px;margin-bottom:20px}summary{cursor:pointer;min-height:30px;padding:3px 0}.privacy p{max-width:940px;margin:7px 0}
+summary{cursor:pointer;min-height:30px;padding:3px 0}
+.pdpa{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:9px;padding:14px 18px 10px;margin-bottom:20px;font-size:13px}
+.pdpa h2{font-size:14px;color:var(--warn-ink);margin-bottom:6px}.pdpa ul{margin:0;padding-left:18px;display:grid;gap:4px;max-width:960px}.pdpa li{line-height:1.7}.pdpa li b{font-weight:650}
+.pdpa details{margin-top:6px;font-size:12px;color:var(--muted)}.pdpa details p{max-width:940px;margin:6px 0}
 .panel{background:white;border:1px solid var(--line);border-radius:11px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -72,6 +75,13 @@ h1{font-size:36px;line-height:1.35;letter-spacing:.03em}h1 span{font-weight:400;
 .summary .net{background:var(--soft)}.summary .net dd{font-size:20px}
 .upper{font-size:12px;color:var(--accent);font-weight:600;grid-column:1/-1;letter-spacing:.04em}
 .sig{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.sig-preview{width:150px;height:76px;border:1px dashed #c8cab4;border-radius:7px;display:grid;place-items:center;font-size:11px;color:var(--muted);background:#fbfbf7;overflow:hidden}.sig-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.att-intro{margin:22px 0 8px}.att-intro small{font-weight:400}
+.consent{padding:12px 14px;border-radius:8px;background:var(--warn-bg);border:1px solid var(--warn-line)}
+.att-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.att{display:grid;gap:8px;align-content:start}.att .actions{gap:4px}
+.att-thumb{position:relative;aspect-ratio:85.6/54;border:1px dashed #c8cab4;border-radius:7px;background:#fbfbf7;display:grid;place-items:center;overflow:hidden;font-size:12px;color:var(--muted)}
+.att-thumb img{width:100%;height:100%;object-fit:contain}
+.att-thumb .wm{position:absolute;inset:0;display:grid;place-items:center;padding:6px;transform:rotate(-18deg);color:rgba(150,30,20,.6);font-size:11px;font-weight:650;line-height:1.35;text-align:center;pointer-events:none}
 .printarea{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
 .compliance{list-style:none;padding:0;margin:8px 0 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:13px}
 .compliance li{display:flex;gap:8px;align-items:baseline}.compliance li::before{content:"○";color:#a5a893;font-size:12px;width:14px;flex-shrink:0}.compliance li.done::before{content:"✓";color:#56703f;font-weight:700}
@@ -83,7 +93,7 @@ h1{font-size:36px;line-height:1.35;letter-spacing:.03em}h1 span{font-weight:400;
 .visitor-counter{margin-top:12px;font-variant-numeric:tabular-nums}
 .skip{position:absolute;left:-10000px}.skip:focus{left:16px;top:8px;padding:8px;background:white;z-index:3}
 @media(max-width:1020px){.workspace{grid-template-columns:190px minmax(0,1fr);gap:12px}.shell{padding:0 18px 22px}.editor{padding:17px}.item{grid-template-columns:minmax(0,1fr)minmax(0,1fr)36px}.item>label:first-child{grid-column:1/-1}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:690px){.shell{padding:0 13px 20px}.hero{padding:26px 0 18px}h1{font-size:30px}h1 span{display:block;margin:7px 0 0;font-size:17px}.flow{gap:10px 16px;font-size:11px}.workspace{grid-template-columns:minmax(0,1fr)}.list{display:flex;position:static;gap:7px;overflow:auto;max-height:none;padding:10px}.list h2,.list .help{display:none}.list button{flex:0 0 172px;margin:0}.grid,.grid3,.compliance{grid-template-columns:minmax(0,1fr)}.profile>summary,.profile-body{padding-left:15px;padding-right:15px}.toolbar{padding:13px}}
+@media(max-width:690px){.shell{padding:0 13px 20px}.hero{padding:26px 0 18px}h1{font-size:30px}h1 span{display:block;margin:7px 0 0;font-size:17px}.flow{gap:10px 16px;font-size:11px}.workspace{grid-template-columns:minmax(0,1fr)}.list{display:flex;position:static;gap:7px;overflow:auto;max-height:none;padding:10px}.list h2,.list .help{display:none}.list button{flex:0 0 172px;margin:0}.grid,.grid3,.compliance{grid-template-columns:minmax(0,1fr)}.att-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pdpa{padding:12px 14px 8px}.profile>summary,.profile-body{padding-left:15px;padding-right:15px}.toolbar{padding:13px}}
 @media print{body>*{display:none!important}body::after{content:"請使用工具內的「列印領據」按鈕。";display:block;padding:15mm;color:black;background:white;font:12pt sans-serif}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -125,7 +135,13 @@ h1{font-size:36px;line-height:1.35;letter-spacing:.03em}h1 span{font-weight:400;
 <header class="top"><span class="local">免登入 · 本機保存</span></header>
 <section class="hero"><div class="tool-identity"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM2QjczNDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBSZWNlaXB0Ij48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0xMyA5aDM4djQ1bC02LjMtNC02LjQgNC02LjMtNC02LjMgNC02LjQtNC02LjMgNFpNMjEgMTloMjJNMjEgMjhoOU00MSAzMWE2IDYgMCAxIDEgMCAxMmE2IDYgMCAxIDEgMC0xMloiLz48L2c+PC9zdmc+Cg==" width="48" height="48" alt=""><span>Receipt</span></div><p class="eyebrow">個人領據</p><h1>個人領據製作<span>簽名之前，先把格式顧好。</span></h1><p>填好支付單位、事由與金額，自動換算中文大寫、試算扣繳與二代健保，印出 A4 領據後簽名或蓋章。</p></section>
 <div class="flow"><span><b>01</b> 受領人資料</span><span><b>02</b> 事由與金額</span><span><b>03</b> 檢查、列印、簽章</span></div>
-<details class="privacy"><summary>資料放哪裡？身分證字號會被保存嗎？</summary><p>不需帳號，資料不會上傳。領據文字只存在目前瀏覽器，不會跨裝置同步；請定期匯出備份。身分證字號與銀行帳號預設只留在目前頁面，重新整理後需再填；在受領人資料勾選「記住」後，才會一併存在這個瀏覽器。共用電腦請不要勾選。</p><p>簽名或印章影像只在目前頁面使用，不保存、不加入備份。頁面開啟時會向 Abacus 累計一次瀏覽，不傳送任何領據內容。扣繳與補充保費依 115 年度（2026）公告門檻試算，最終金額以付款單位（扣繳義務人）計算為準。</p></details>
+<section class="pdpa" aria-labelledby="pdpa-title"><h2 id="pdpa-title">個人資料提醒：使用前請先讀</h2><ul>
+<li><b>不上傳。</b>這個工具沒有伺服器。你填的文字、上傳的證件與存摺影像，都只在這台裝置的瀏覽器裡處理，Dong Tools 收不到也看不到。</li>
+<li><b>影像不留存。</b>身分證、存摺與簽名影像不存檔、不進備份，重新整理或關閉分頁就清空。列印時會自動壓上「僅供〇〇使用，他用無效」浮水印。</li>
+<li><b>只交給需要的人。</b>身分證字號、戶籍地址、銀行帳號都是《個人資料保護法》保護的個人資料。只交給這筆款項的付款單位；對方要影本時，可以請對方說明用途與保存期限（個資法第 8 條）。</li>
+<li><b>PDF 由你保管。</b>另存的 PDF 離開這個工具後，保管責任就在你身上。不要傳到群組、公開雲端連結或未加密的信件，寄出後刪除本機副本。</li>
+<li><b>替別人填寫時，你就是蒐集個資的一方。</b>承辦人替講者或合作者代填，須先取得本人同意並告知用途，用完即刪。共用電腦不要勾選「記住」，離開前按頁尾「清除此工具的本機紀錄」並關閉分頁。</li>
+</ul><details><summary>免責聲明與資料處理說明</summary><p>本工具只協助整理領據格式，並依 115 年度（2026）公告門檻試算扣繳稅額與二代健保補充保費，不構成法律、稅務或會計意見。所得類別、扣繳與補充保費金額，以扣繳義務人（付款單位）及主管機關認定為準。</p><p>使用者應自行確認輸入內容正確，並確保有權使用所輸入及上傳的個人資料。文件列印、另存、傳送或交付後，保管責任由使用者自負；因此發生的個資外洩、冒用或其他損害，在法律允許的範圍內，Dong Tools 不負賠償責任。</p><p>領據文字存在目前瀏覽器的本機儲存空間，不跨裝置同步，請定期匯出備份。身分證字號與銀行帳號預設不寫入儲存空間，勾選「記住」後才會保存在這個瀏覽器。頁面開啟時會向第三方計數服務 Abacus 送出一次瀏覽計數，不含任何表單內容。</p></details></section>
 <section class="toolbar panel" aria-label="建立及備份"><button id="new-receipt" class="primary">＋ 新增領據</button><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
 <div id="storage-note" class="note" role="alert" hidden></div><p id="message" class="note" role="status" hidden></p>
 <div class="workspace" id="workspace"><aside class="panel list" id="list" aria-label="領據清單"></aside><main class="main">
@@ -148,8 +164,8 @@ h1{font-size:36px;line-height:1.35;letter-spacing:.03em}h1 span{font-weight:400;
 </fieldset></div></details>
 <div id="editor"></div><div data-casework-next></div>
 </main></div>
-<section class="tool-guide-content" aria-label="個人領據製作使用說明"><h2>個人領據製作工具可以做什麼？</h2><p>接案、演講、兼職收到報酬時，付款單位常要求開立個人領據。這個工具把領據該有的欄位排好，金額自動換成中文大寫，並依所得類別試算代扣的所得稅與二代健保補充保費，最後印成 A4 給你簽名或蓋章。</p><h2>三步使用方法</h2><ol><li>填一次受領人資料：姓名、身分證字號、戶籍地址，需要轉帳時再填匯款帳戶。</li><li>新增領據，填支付單位、受領事由與金額，選擇所得類別；有交通費等實支費用可另列，不計入所得。</li><li>看完檢查清單，列印領據，在簽章欄親簽或蓋章後交給付款單位。</li></ol><h2>常見問題</h2><details><summary>領據要寫哪些內容才算合格？</summary><p>依《政府支出憑證處理要點》第五點，收據應由受領人簽名，並記明受領事由、實收數額、支付機關名稱、受領人姓名與身分證明文件字號（或統一編號），以及開立日期。這個工具會逐項檢查，金額另以中文大寫列出，降低塗改疑慮。民間公司通常也沿用相同格式；個別單位另有欄位要求時，以付款單位規定為準。</p></details><details><summary>扣繳與二代健保是怎麼算的？</summary><p>境內居住者：執行業務所得（9A）與稿費、講演鐘點費（9B）按 10% 扣繳，每次應扣稅額未超過 2,000 元免扣；兼職薪資（50）單次給付達 115 年度起扣標準 90,501 元才按 5% 扣繳。補充保費費率 2.11%，9A、9B 單次給付達 20,000 元起扣，兼職薪資達基本工資 29,500 元起扣。非居住者稅率不同，工具會另行標示。扣繳稅額元以下捨去，補充保費四捨五入。</p></details><details><summary>交通費要算進所得嗎？</summary><p>實報實銷、附有單據的交通費或代墊款通常不屬所得，可選「實支費用」另列，不列入扣繳與補充保費計算。是否接受實支，仍以付款單位規定為準。</p></details><details><summary>可以免扣補充保費嗎？</summary><p>例如在職業工會加保者領取 9A 執行業務收入、未具健保投保資格者等情形，可向付款單位提出免扣取聲明並附證明。選擇「免扣取」後，領據會照實列出 0 元。</p></details><details><summary>要不要貼印花？</summary><p>工具不計算印花稅。付款單位若要求貼用，請依其規定辦理。</p></details><details><summary>資料會上傳嗎？</summary><p>不會。所有內容只在瀏覽器中處理，身分證字號與帳號預設不寫入瀏覽器儲存空間。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的報價、請款與文件工具</a></p></section>
-<footer class="footer"><p>試算依 115 年度公告門檻，最終扣繳金額由付款單位計算。印出後請親自簽名或蓋章。</p><div><span id="save-status" role="status"></span><button id="clear" class="quiet danger">清除此工具的本機紀錄</button></div><p id="visitor-counter" class="visitor-counter" hidden></p></footer>
+<section class="tool-guide-content" aria-label="個人領據製作使用說明"><h2>個人領據製作工具可以做什麼？</h2><p>接案、演講、兼職收到報酬時，付款單位常要求開立個人領據。這個工具把領據該有的欄位排好，金額自動換成中文大寫，並依所得類別試算代扣的所得稅與二代健保補充保費，最後印成 A4 給你簽名或蓋章。</p><h2>三步使用方法</h2><ol><li>填一次受領人資料：姓名、身分證字號、戶籍地址，需要轉帳時再填匯款帳戶。</li><li>新增領據，填支付單位、受領事由與金額，選擇所得類別；有交通費等實支費用可另列，不計入所得。</li><li>看完檢查清單，列印領據，在簽章欄親簽或蓋章後交給付款單位。</li></ol><h2>常見問題</h2><details><summary>領據要寫哪些內容才算合格？</summary><p>依《政府支出憑證處理要點》第五點，收據應由受領人簽名，並記明受領事由、實收數額、支付機關名稱、受領人姓名與身分證明文件字號（或統一編號），以及開立日期。這個工具會逐項檢查，金額另以中文大寫列出，降低塗改疑慮。民間公司通常也沿用相同格式；個別單位另有欄位要求時，以付款單位規定為準。</p></details><details><summary>扣繳與二代健保是怎麼算的？</summary><p>境內居住者：執行業務所得（9A）與稿費、講演鐘點費（9B）按 10% 扣繳，每次應扣稅額未超過 2,000 元免扣；兼職薪資（50）單次給付達 115 年度起扣標準 90,501 元才按 5% 扣繳。補充保費費率 2.11%，9A、9B 單次給付達 20,000 元起扣，兼職薪資達基本工資 29,500 元起扣。非居住者稅率不同，工具會另行標示。扣繳稅額元以下捨去，補充保費四捨五入。</p></details><details><summary>交通費要算進所得嗎？</summary><p>實報實銷、附有單據的交通費或代墊款通常不屬所得，可選「實支費用」另列，不列入扣繳與補充保費計算。是否接受實支，仍以付款單位規定為準。</p></details><details><summary>可以免扣補充保費嗎？</summary><p>例如在職業工會加保者領取 9A 執行業務收入、未具健保投保資格者等情形，可向付款單位提出免扣取聲明並附證明。選擇「免扣取」後，領據會照實列出 0 元。</p></details><details><summary>要不要貼印花？</summary><p>工具不計算印花稅。付款單位若要求貼用，請依其規定辦理。</p></details><details><summary>付款單位要身分證和存摺影本，怎麼附？</summary><p>在「簽名與附件影本」上傳身分證正反面與存摺封面。列印時會另起一頁排好，影像上直接壓「僅供〔付款單位〕〔事由〕領據使用，他用無效」浮水印，存成 PDF 也去不掉。上傳時會重新壓縮影像，手機照片裡的拍攝地點等資訊不會帶進 PDF。</p></details><details><summary>資料會上傳嗎？</summary><p>不會。所有內容只在瀏覽器中處理。身分證字號與帳號預設不寫入瀏覽器儲存空間；證件、存摺與簽名影像只留在目前分頁，重新整理就清空，也不會進備份檔。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的報價、請款與文件工具</a></p></section>
+<footer class="footer"><p>試算依 115 年度公告門檻，最終扣繳金額由付款單位計算，本工具不構成法律或稅務意見。印出後請親自簽名或蓋章。</p><p>領據與證件影本含個人資料，列印、另存與傳送後由使用者自行保管；因使用者保存或傳送不當所生之損害，在法律允許範圍內本工具不負賠償責任。</p><div><span id="save-status" role="status"></span><button id="clear" class="quiet danger">清除此工具的本機紀錄</button></div><p id="visitor-counter" class="visitor-counter" hidden></p></footer>
 </div>
 <noscript>請開啟 JavaScript，才能輸入資料與列印領據。</noscript>
 <script>
@@ -254,32 +270,50 @@ function compliance(r,p,hasSig){
  ];
 }
 /* 列印用領據 HTML（純函式，不讀取畫面） */
-function receiptHTML(r,p,sig){
- const c=calc(r),cat=CATS[r.category],d=roc(r.date),blank='<span class="blank"></span>';
- const val=v=>v&&String(v).trim()?esc(v):blank;
- const rows=r.items.map(i=>`<tr><td>${esc(i.desc)}</td><td>${KIND[i.kind]}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
- const catLine=r.category==='none'?cat.name:`${cat.name}（${cat.code}）· ${r.residency==='resident'?'境內居住者':'非居住者'}`;
+const ATT=[['idFront','身分證正面'],['idBack','身分證反面'],['passbook','存摺封面']];
+const clip=(v,n)=>{v=String(v||'').trim();return v.length>n?v.slice(0,n)+'…':v;};
+/* 影本浮水印文字：寫明用途與日期，降低影本被挪作他用的風險。 */
+function wmText(r){const d=roc(r.date);return `僅供 ${clip(r.payer,20)||'〇〇'}「${clip(r.reason,18)||'〇〇'}」領據使用　他用無效　${d.y}.${d.m}.${d.d}`;}
+/* 列印用領據 HTML（純函式，不讀取畫面）。att 為已加浮水印的影像，鍵同 ATT。 */
+function receiptHTML(r,p,sig,att={}){
+ const c=calc(r),cat=CATS[r.category],d=roc(r.date),val=v=>String(v??'').trim()?esc(v):'';
+ const minus=n=>n?'−'+fmt(n):'0',attached=ATT.filter(([k])=>att[k]).map(([,label])=>label);
+ const rows=r.items.map(i=>`<tr><td>${esc(i.desc)}</td><td class="kind">${KIND[i.kind]}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
+ const notes=[['所得類別',r.category==='none'?cat.name:`${cat.name}（${cat.code}）`]];
+ if(r.category!=='none')notes.push(['所得人身分',r.residency==='resident'?'境內居住者':'非居住者']);
+ if(c.expense&&c.income)notes.push(['實支費用',`${fmt(c.expense)} 元，不計入所得`]);
+ if(r.note.trim())notes.push(['備註',r.note]);
+ /* 受領人欄：選填欄位沒填就不印，避免空白格看起來像漏填。 */
+ const pr=[`<th>受領人</th><td>${val(p.name)}</td><th>身分證／居留證號</th><td class="mono">${val(p.idNo.toUpperCase())}</td>`,`<th>戶籍地址</th><td colspan="3">${val(p.address)}</td>`];
+ const contact=[['聯絡電話',p.phone],['電子郵件',p.email]].filter(([,v])=>v.trim());
+ if(contact.length===2)pr.push(contact.map(([k,v])=>`<th>${k}</th><td>${esc(v)}</td>`).join(''));
+ else if(contact.length)pr.push(`<th>${contact[0][0]}</th><td colspan="3">${esc(contact[0][1])}</td>`);
+ if(p.account.trim()){pr.push(`<th>匯款銀行</th><td colspan="3">${esc(`${p.bankName} ${p.bankBranch}`.trim())}</td>`);pr.push(`<th>帳號</th><td class="mono">${esc(p.account)}</td><th>戶名</th><td>${esc(p.accountName.trim()||p.name)}</td>`);}
+ const sign=`<td class="sign" rowspan="${pr.length}"><span>受領人簽名或蓋章</span>${sig?`<img src="${esc(sig)}" alt="">`:''}</td>`;
  return `<article class="sheet">
-<header class="sheet-head"><h1>領　據</h1>${r.no?`<p>編號　${esc(r.no)}</p>`:''}</header>
+<header class="head"><h1 class="serif">領　據</h1>${r.no?`<p class="no">編號 ${esc(r.no)}</p>`:''}</header>
 <p class="lead">茲收到　<b>${esc(r.payer)}</b>　給付「${esc(r.reason)}」款項，金額如下，確實無誤。</p>
-<div class="amount"><span>新臺幣</span><strong>${upper(c.gross)}</strong><em>NT$ ${fmt(c.gross)}</em></div>
-<table class="items"><thead><tr><th>項目</th><th>性質</th><th class="num">金額（元）</th></tr></thead><tbody>${rows}</tbody>
-<tfoot><tr><th colspan="2">應領合計</th><td class="num">${fmt(c.gross)}</td></tr>
-<tr><th colspan="2">代扣所得稅${c.taxRate?`（${c.taxRate}）`:''}</th><td class="num">${c.tax?'−'+fmt(c.tax):'0'}</td></tr>
-<tr><th colspan="2">代扣二代健保補充保費${c.nhi&&r.nhiMode==='auto'?'（2.11%）':''}</th><td class="num">${c.nhi?'−'+fmt(c.nhi):'0'}</td></tr>
-<tr class="net"><th colspan="2">實領金額　<span>新臺幣${upper(c.net)}</span></th><td class="num">${fmt(c.net)}</td></tr></tfoot></table>
-<p class="meta">所得類別：${catLine}${c.expense&&c.income?`　·　其中實支費用 ${fmt(c.expense)} 元不計入所得`:''}</p>
-${r.note.trim()?`<p class="meta">備註：${esc(r.note)}</p>`:''}
-<p class="to">此致<br><b>${esc(r.payer)}</b>${r.payerTaxId?`　統一編號 ${esc(r.payerTaxId)}`:''}</p>
-<section class="payee"><dl>
-<div><dt>受領人</dt><dd>${val(p.name)}</dd></div>
-<div><dt>身分證／居留證號</dt><dd>${val(p.idNo.toUpperCase())}</dd></div>
-<div class="wide"><dt>戶籍地址</dt><dd>${val(p.address)}</dd></div>
-<div><dt>聯絡電話</dt><dd>${val(p.phone)}</dd></div>
-<div><dt>電子郵件</dt><dd>${val(p.email)}</dd></div>
-<div class="wide"><dt>匯款帳戶</dt><dd>${p.account.trim()?`${esc(p.bankName)} ${esc(p.bankBranch)}　帳號 ${esc(p.account)}　戶名 ${esc(p.accountName.trim()||p.name)}`:blank}</dd></div>
-</dl><div class="sign"><span>受領人簽名或蓋章</span>${sig?`<img src="${esc(sig)}" alt="">`:''}</div></section>
-<footer class="date">中華民國　${d.y}　年　${d.m}　月　${d.d}　日</footer>
+<div class="amount"><span>新臺幣</span><strong class="serif">${upper(c.gross)}</strong><em>NT$ ${fmt(c.gross)}</em></div>
+<table class="items"><thead><tr><th>項目</th><th class="kind">性質</th><th class="num">金額（元）</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="settle"><dl class="notes">${notes.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+<dl class="calc"><div><dt>應領合計</dt><dd>${fmt(c.gross)}</dd></div>
+<div><dt>代扣所得稅${c.taxRate?`（${c.taxRate}）`:''}</dt><dd>${minus(c.tax)}</dd></div>
+<div><dt>代扣二代健保補充保費${c.nhi&&r.nhiMode==='auto'?'（2.11%）':''}</dt><dd>${minus(c.nhi)}</dd></div>
+<div class="net"><dt>實領金額</dt><dd>${fmt(c.net)}</dd></div>
+<p class="net-upper serif">新臺幣${upper(c.net)}</p></dl></div>
+<p class="to">此　致<br><b>${esc(r.payer)}</b>${r.payerTaxId?`<span>統一編號 ${esc(r.payerTaxId)}</span>`:''}</p>
+<table class="payee"><colgroup><col style="width:21mm"><col><col style="width:31mm"><col><col style="width:44mm"></colgroup><tbody>${pr.map((row,i)=>`<tr>${row}${i?'':sign}</tr>`).join('')}</tbody></table>
+<p class="date serif">中華民國　${d.y}　年　${d.m}　月　${d.d}　日</p>
+<footer class="foot"><p>本領據所載個人資料，僅供${esc(r.payer)}辦理本筆給付、扣繳憑單申報與匯款作業使用；未經受領人同意，不得作其他用途。目的完成後，請依《個人資料保護法》妥善保存或刪除。</p>${attached.length?`<p>附件：${attached.join('、')}影本，見次頁。</p>`:''}</footer>
+</article>${attached.length?attachHTML(r,p,att):''}`;
+}
+function attachHTML(r,p,att){
+ const d=roc(r.date),fig=(k,label)=>att[k]?`<figure><figcaption>${label}</figcaption><div class="frame"><img src="${esc(att[k])}" alt="${label}影本"></div></figure>`:'';
+ const cards=fig('idFront','身分證正面')+fig('idBack','身分證反面');
+ return `<article class="sheet att-sheet">
+<header class="att-head"><h2>附件　身分證明文件及匯款帳戶影本</h2><p>受領人 ${esc(p.name)}　·　領據日期 ${d.y}.${d.m}.${d.d}</p></header>
+${cards?`<div class="cards">${cards}</div>`:''}${att.passbook?`<div class="book">${fig('passbook','存摺封面')}</div>`:''}
+<footer class="att-foot"><p>影本已加註浮水印，僅供${esc(r.payer)}「${esc(r.reason)}」領據使用，他用無效。<br>請勿轉傳、翻拍或另作他用；目的完成後請銷毀。</p><p class="certify">以上影本與正本相符　受領人簽章<span></span></p></footer>
 </article>`;
 }
 function validate(data){
@@ -304,6 +338,9 @@ function newReceipt(last){return {id:uid(),no:'',date:today(),payer:'',payerTaxI
 function stored(d){const copy=structuredClone(d);if(!copy.profile.rememberSensitive){copy.profile.idNo='';copy.profile.account='';}return copy;}
 
 let data=blank(),expected=null,active='',blocked=false,unsaved=false,errorText='',sigURL='';
+/* 證件影像只在記憶體：不寫入 localStorage、不進備份。 */
+let att={idFront:'',idBack:'',passbook:''},attConsent=false,attKey='',printAck=false;
+const clearAtt=()=>{att={idFront:'',idBack:'',passbook:''};};
 function notice(text,id='message'){$(id).textContent=text;$(id).hidden=!text;}
 function load(){
  try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);validate(parsed);data=parsed;}else data=blank();expected=raw;blocked=false;unsaved=false;errorText='';}
@@ -374,11 +411,16 @@ ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯�
 <div class="summary" id="summary"></div>
 <label style="margin-top:18px">備註（會印在領據上）<textarea data-field="note" maxlength="300" placeholder="選填，例：已含交通費、分期第一期">${esc(r.note)}</textarea></label>
 </fieldset>
-<div class="head minor"><h3><span class="step">4</span> 簽名或印章</h3></div>
+<div class="head minor"><h3><span class="step">4</span> 簽名與附件影本</h3></div>
 <div class="sig"><div class="sig-preview" id="sig-preview">${sigURL?`<img src="${esc(sigURL)}" alt="簽名或印章預覽">`:'列印後親簽'}</div><div><div class="actions"><button class="small" data-action="sig">選擇簽名／印章影像</button>${sigURL?'<button class="small quiet danger" data-action="sig-clear">移除</button>':''}</div><p class="help">影像只在目前頁面使用，不保存。部分單位只收親簽或蓋章正本，使用影像前請先確認。</p></div></div>
 <input id="sig-file" type="file" accept="image/png,image/jpeg" hidden>
+<h3 class="att-intro">身分證與存摺影本 <small class="local">選填，付款單位要求時才附</small></h3>
+<label class="check consent"><input type="checkbox" id="att-consent" ${attConsent?'checked':''}><span>我上傳的是本人的證件與存摺；替他人製作時，已取得本人同意並告知用途。<small>影像只在這個分頁處理：不存檔、不進備份、不會上傳。上傳時會重新壓縮並去除照片內的拍攝地點等資訊；列印時另起一頁，並壓上「僅供〇〇使用，他用無效」浮水印。取消勾選會立即移除已上傳的影像。</small></span></label>
+<div class="att-grid">${ATT.map(([k,label])=>`<div class="att"><div class="att-thumb">${att[k]?`<img src="${esc(att[k])}" alt="${label}預覽"><span class="wm" aria-hidden="true">${esc(wmText(r))}</span>`:label}</div><div class="actions"><button class="small" data-action="att" data-key="${k}" ${attConsent?'':'disabled'}>${att[k]?'更換':'上傳'}${label}</button>${att[k]?`<button class="small quiet" data-action="att-rotate" data-key="${k}" aria-label="旋轉${label}">旋轉</button><button class="small quiet danger" data-action="att-clear" data-key="${k}" aria-label="移除${label}">移除</button>`:''}</div></div>`).join('')}</div>
+<p class="help">手機可直接拍照。請把證件拍正、拍滿，避免反光；不需要的部分（例如存摺內頁交易明細）不要入鏡。</p>
+<input id="att-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="printarea"><div class="head"><h3>開立前檢查</h3></div><ul class="compliance" id="compliance"></ul><div id="checks"></div>
-<div class="actions"><button class="primary" data-action="print">列印領據</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已開立'}</button></div><p class="help">在列印視窗選「另存為 PDF」即可輸出電子檔。列印不等於開立，交給付款單位後再標記。</p></div>
+<div class="actions"><button class="primary" data-action="print">列印領據</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已開立'}</button></div><p class="help">在列印視窗選「另存為 PDF」即可輸出電子檔。列印不等於開立，交給付款單位後再標記。${ATT.some(([k])=>att[k])?'<br><b>這次列印含證件影本。</b>PDF 請直接交給付款單位承辦人，不要放公開雲端或傳到群組，寄出後刪除本機副本。':''}</p></div>
 </section>`;
  renderChecks();
 }
@@ -392,35 +434,67 @@ function renderChecks(){
  $('compliance').innerHTML=compliance(r,data.profile,!!sigURL).map(([label,ok,sub])=>`<li class="${ok?'done':''}"><span>${label}${sub?` <small>${sub}</small>`:''}</span></li>`).join('');
  $('checks').innerHTML=err.length||warn.length?`<ul class="issues">${err.map(v=>`<li class="err">${esc(v)}</li>`).join('')}${warn.map(v=>`<li class="warn">提醒：${esc(v)}</li>`).join('')}</ul>`:'<p class="help">欄位齊全。列印前請再核對金額與付款單位資料。</p>';
  const title=$('editor-title');if(title)title.textContent=r.payer||'新的領據';
+ document.querySelectorAll('.att-thumb .wm').forEach(el=>{el.textContent=wmText(r);});
+}
+/* 證件影像：只放記憶體。重新編碼成 JPEG 會去掉 EXIF（含拍攝位置），並把長邊縮到 2000px。 */
+async function loadImg(src){const img=new Image();img.src=src;await img.decode();return img;}
+function toJPEG(img,deg=0,max=2000){
+ const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s),side=deg%180!==0;
+ const cv=document.createElement('canvas');cv.width=side?h:w;cv.height=side?w:h;const ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.translate(cv.width/2,cv.height/2);ctx.rotate(deg*Math.PI/180);ctx.drawImage(img,-w/2,-h/2,w,h);
+ return cv.toDataURL('image/jpeg',.9);
+}
+/* 浮水印直接畫進影像，PDF 裡無法單獨移除。 */
+async function watermark(src,text){
+ const img=await loadImg(src),w=img.naturalWidth,h=img.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+ const ctx=cv.getContext('2d'),size=Math.max(14,Math.round(Math.max(w,h)/28)),diag=Math.hypot(w,h);
+ ctx.drawImage(img,0,0);ctx.font=`600 ${size}px -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;ctx.fillStyle='rgba(150,30,20,.32)';ctx.textBaseline='middle';
+ ctx.translate(w/2,h/2);ctx.rotate(-Math.PI/8);
+ const tw=ctx.measureText(text).width+size*2.5,step=size*3;
+ for(let y=-diag/2,row=0;y<diag/2;y+=step,row++)for(let x=-diag/2-tw+(row%2)*tw/2;x<diag/2;x+=tw)ctx.fillText(text,x,y);
+ return cv.toDataURL('image/jpeg',.88);
 }
 /* Isolated print document: app styles never enter the print tree. */
-const PRINT_CSS=`@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;color:#111;background:white;font:10.5pt/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif}h1,p{margin:0}
-.sheet{width:210mm;height:296mm;padding:18mm 18mm 16mm;display:flex;flex-direction:column}
-.sheet-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:.5mm solid #111;padding-bottom:3mm}.sheet-head h1{font-size:22pt;letter-spacing:.3em;font-weight:700}.sheet-head p{font-size:9pt;color:#444}
-.lead{margin:7mm 0 4mm;font-size:11pt;overflow-wrap:anywhere}.lead b{font-weight:650}
-.amount{display:flex;align-items:baseline;gap:4mm;flex-wrap:wrap;border:.3mm solid #111;padding:4mm 5mm}.amount span{font-size:10pt}.amount strong{font-size:16pt;letter-spacing:.06em;font-weight:700}.amount em{margin-left:auto;font-style:normal;font-size:11pt;font-variant-numeric:tabular-nums}
-.items{width:100%;border-collapse:collapse;margin-top:5mm;font-size:10pt}.items th,.items td{border-bottom:.2mm solid #999;padding:2mm 1.5mm;text-align:left;font-weight:400;overflow-wrap:anywhere}.items thead th{border-bottom:.3mm solid #111;font-size:9pt;color:#444}.items .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.items tfoot th{text-align:right;color:#333}.items tr.net th,.items tr.net td{border-top:.4mm solid #111;border-bottom:.4mm solid #111;font-weight:700;font-size:11pt}.items tr.net span{font-weight:600;margin-left:3mm;font-size:10pt}
-.items th:nth-child(2),.items td:nth-child(2){width:24mm}.items td.num{width:32mm}
-.meta{font-size:9pt;color:#333;margin-top:2.5mm;overflow-wrap:anywhere}
-.to{margin:7mm 0 5mm;font-size:11pt}.to b{font-weight:650}
-.payee{display:grid;grid-template-columns:1fr 52mm;gap:6mm;border-top:.3mm solid #111;padding-top:4mm}
-.payee dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:2.5mm 5mm}.payee dl>div{min-width:0}.payee .wide{grid-column:1/-1}.payee dt{font-size:8pt;color:#555}.payee dd{margin:.5mm 0 0;min-height:6mm;border-bottom:.2mm solid #999;padding-bottom:1mm;overflow-wrap:anywhere}
-.blank{display:inline-block;min-height:4mm}
-.sign{border:.3mm solid #111;min-height:42mm;padding:2mm;display:flex;flex-direction:column;align-items:center}.sign span{align-self:flex-start;font-size:8pt;color:#555}.sign img{max-width:46mm;max-height:32mm;margin:auto;object-fit:contain}
-.date{margin-top:auto;text-align:center;font-size:12pt;letter-spacing:.12em;padding-top:6mm}`;
+const PRINT_CSS=`@page{size:A4 portrait;margin:0}*{box-sizing:border-box}
+html,body{margin:0;padding:0;color:#111;background:#fff;font:10pt/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,p,dl,dd,figure{margin:0}
+.serif{font-family:"Songti TC","Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC",PMingLiU,MingLiU,serif}
+.sheet{width:210mm;height:296.5mm;padding:20mm 18mm 13mm;display:flex;flex-direction:column;overflow:hidden;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}
+.head{position:relative;text-align:center;padding-bottom:3.5mm;border-bottom:1mm double #111}.head h1{font-size:25pt;font-weight:700;letter-spacing:.6em;padding-left:.6em;line-height:1.3}.head .no{position:absolute;right:0;bottom:3.5mm;font-size:8.5pt;color:#555;font-variant-numeric:tabular-nums}
+.lead{margin:8mm 0 4.5mm;font-size:11pt;overflow-wrap:anywhere}.lead b{font-weight:650}
+.amount{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:5mm;border:.35mm solid #111;padding:4.5mm 6mm}.amount span{font-size:9.5pt;color:#333}.amount strong{font-size:17pt;font-weight:700;letter-spacing:.12em}.amount em{font-style:normal;font-size:12pt;font-variant-numeric:tabular-nums;white-space:nowrap}
+.items{width:100%;border-collapse:collapse;margin-top:6mm}.items th,.items td{padding:2.2mm 2mm;text-align:left;font-weight:400;overflow-wrap:anywhere}.items thead th{border-bottom:.35mm solid #111;font-size:8.5pt;color:#555;padding-top:0}.items td{border-bottom:.2mm solid #c4c4c4}.items .kind{width:26mm;color:#333}.items .num{width:34mm;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.settle{display:grid;grid-template-columns:minmax(0,1fr) 90mm;gap:10mm;margin-top:3.5mm;align-items:start}
+.notes{padding-top:1.5mm}.notes div{display:grid;grid-template-columns:19mm minmax(0,1fr);gap:2mm;font-size:8.5pt;line-height:1.5;margin-bottom:1.2mm}.notes dt{color:#777}.notes dd{color:#222;overflow-wrap:anywhere;white-space:pre-line}
+.calc div{display:flex;justify-content:space-between;gap:4mm;padding:1.4mm 2mm;font-size:9.5pt}.calc dt{color:#333}.calc dd{font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc .net{margin-top:1.2mm;border-top:.35mm solid #111;border-bottom:1mm double #111;padding:2.2mm 2mm;font-size:11.5pt;font-weight:700}.calc .net dt{color:#111}.net-upper{text-align:right;font-size:9.5pt;padding:1.6mm 2mm 0;letter-spacing:.06em}
+.to{margin:8mm 0 4mm;font-size:11pt;line-height:1.9}.to b{font-weight:650}.to span{margin-left:5mm;font-size:9pt;color:#444}
+.payee{width:100%;border-collapse:collapse;table-layout:fixed;border:.35mm solid #111}.payee th,.payee td{border:.2mm solid #9a9a9a;padding:2.3mm 2.5mm;height:10.5mm;text-align:left;vertical-align:middle;overflow-wrap:anywhere}
+.payee th{background:#f3f3ef;font-size:8.5pt;font-weight:400;color:#444;line-height:1.35}.payee td{font-size:10pt}.payee .mono{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.payee td.sign{position:relative;vertical-align:top;padding:2mm}.sign span{font-size:8pt;color:#555}.sign img{position:absolute;inset:7mm 3mm 3mm;width:calc(100% - 6mm);height:calc(100% - 10mm);object-fit:contain}
+.date{margin-top:10mm;text-align:center;font-size:12.5pt;letter-spacing:.14em}
+.foot{margin-top:auto;border-top:.2mm solid #bbb;padding-top:2.5mm;font-size:7.5pt;line-height:1.65;color:#666}
+.att-head{display:flex;justify-content:space-between;align-items:baseline;gap:6mm;padding-bottom:3mm;border-bottom:.35mm solid #111}.att-head h2{font-size:13pt;font-weight:650;letter-spacing:.04em}.att-head p{font-size:8.5pt;color:#555;white-space:nowrap}
+figcaption{font-size:8.5pt;color:#555;margin-bottom:1.5mm}.frame{border:.2mm solid #9a9a9a;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}.frame img{max-width:100%;max-height:100%;object-fit:contain}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:8mm}.cards .frame{height:53mm}
+.book{margin-top:8mm}.book .frame{height:112mm}
+.att-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:.2mm solid #bbb;padding-top:3mm;font-size:8pt;line-height:1.65;color:#444}.certify{white-space:nowrap;font-size:9pt;color:#111}.certify span{display:inline-block;width:42mm;height:12mm;border-bottom:.2mm solid #111;margin-left:2mm;vertical-align:bottom}`;
 function newPrint(){if($('receipt-print-frame'))throw Error('請先關閉上一個列印視窗，稍候再試。');const f=document.createElement('iframe');f.id='receipt-print-frame';f.title='領據列印';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.append(f);const doc=f.contentDocument;doc.open();doc.write('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>領據</title></head><body></body></html>');doc.close();const s=doc.createElement('style');s.textContent=PRINT_CSS;doc.head.append(s);return f;}
 async function runPrint(frame){try{const doc=frame.contentDocument;await Promise.all([...doc.images].map(img=>img.decode()));await doc.fonts.ready;await new Promise(r=>setTimeout(r,80));let timer;const cleanup=()=>{clearTimeout(timer);frame.remove();};frame.contentWindow.addEventListener('afterprint',()=>setTimeout(cleanup,800),{once:true});timer=setTimeout(cleanup,600000);frame.contentWindow.focus();frame.contentWindow.print();}catch(e){frame.remove();throw e;}}
 async function printReceipt(r){
  const {err}=issues(r,data.profile);if(err.length)throw Error('請先補齊必填欄位：\n'+err.join('\n'));
+ const keys=ATT.map(([k])=>k).filter(k=>att[k]),marked={};
+ if(keys.length&&!printAck){if(!confirm('這次列印會包含身分證與存摺影本（已加浮水印）。\n\n・只交給這筆款項的付款單位\n・存成 PDF 後，不要放公開雲端或傳到群組\n・寄出後刪除本機副本\n\n繼續列印？'))return;printAck=true;}
+ if(keys.length){const text=wmText(r);for(const k of keys)marked[k]=await watermark(att[k],text);}
  const f=newPrint(),doc=f.contentDocument;
- try{doc.body.innerHTML=receiptHTML(r,data.profile,sigURL);doc.title=`領據 ${r.date} ${r.payer}`;await runPrint(f);window.DongCasework?.showNext();}catch(e){f.remove();throw e;}
+ try{doc.body.innerHTML=receiptHTML(r,data.profile,sigURL,marked);doc.title=`領據 ${r.date} ${r.payer}`;await runPrint(f);window.DongCasework?.showNext();}catch(e){f.remove();throw e;}
 }
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export').onclick=()=>{try{const raw=validate(data);if((data.profile.idNo||data.profile.account)&&!confirm('備份檔會包含身分證字號與帳號，請存放在安全的位置。\n繼續匯出？'))return;download(raw,`個人領據-備份-${today()}.json`);}catch(e){notice(e.message);}};
 $('import').onclick=()=>$('import-file').click();
 $('import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>LIMIT)throw Error('備份超過 2 MB。');const next=JSON.parse(await f.text());validate(next);const ids=new Set(data.receipts.map(r=>r.id)),add=next.receipts.filter(r=>!ids.has(r.id)),useProfile=!data.profile.name.trim()&&next.profile.name.trim();if(!confirm(`加入 ${add.length} 張新領據？\n${next.receipts.length-add.length} 張已存在，會略過。${useProfile?'\n也會帶入備份中的受領人資料。':''}`))return;if(update(d=>{d.receipts.push(...structuredClone(add));if(useProfile)d.profile=structuredClone(next.profile);})){fillProfile();notice(`已加入 ${add.length} 張領據。`);}}catch(err){notice(err.message||'無法讀取備份檔。');}};
 $('new-receipt').onclick=()=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0],r=newReceipt(last);if(update(d=>d.receipts.push(r),false)){active=r.id;notice('');renderList();renderEditor();$('editor').querySelector('[data-field=payer]')?.focus();}};
-$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);active='';sigURL='';load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
+$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
 $('remember').onchange=e=>{update(d=>{d.profile.rememberSensitive=e.target.checked;},false);};
 document.addEventListener('input',e=>{
  const el=e.target;if(el.disabled)return;
@@ -446,6 +520,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  if(a==='print'){await printReceipt(r);return;}
  if(a==='sig'){$('sig-file').click();return;}
  if(a==='sig-clear'){sigURL='';renderEditor();return;}
+ if(a==='att'){if(!attConsent)return;attKey=b.dataset.key;$('att-file').click();return;}
+ if(a==='att-clear'){att[b.dataset.key]='';renderEditor();return;}
+ if(a==='att-rotate'){const k=b.dataset.key;if(att[k]){att[k]=toJPEG(await loadImg(att[k]),90,4000);renderEditor();}return;}
  if(a==='delete'){if(confirm(`刪除「${r.payer||'未填支付單位'}」這張領據？`)&&update(d=>{d.receipts=d.receipts.filter(x=>x.id!==active);},false)){active='';renderList();renderEditor();}return;}
  if(a==='duplicate'){const copy={...structuredClone(r),id:uid(),date:today(),no:'',issued:false};copy.items=copy.items.map(i=>({...i,id:uid()}));if(update(d=>d.receipts.push(copy),false)){active=copy.id;renderList();renderEditor();notice('已複製成新領據，日期改為今天。');}return;}
  if(a==='issued'){if(r.issued||confirm('確認這張領據已簽章並交給付款單位？\n標記後欄位會鎖定。'))editReceipt(x=>{x.issued=!x.issued;});return;}
@@ -454,6 +531,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  if(a==='delete-item'&&r.items.length>1)editReceipt(x=>{x.items=x.items.filter(i=>i.id!==b.dataset.id);});
 }catch(err){notice(err.message);}});
 document.addEventListener('change',e=>{if(e.target.id!=='sig-file')return;const f=e.target.files[0];e.target.value='';if(!f)return;if(!/^image\/(png|jpeg)$/.test(f.type)||f.size>2*1024*1024){notice('請選擇 2 MB 以內的 PNG 或 JPG 影像。');return;}const reader=new FileReader();reader.onload=()=>{sigURL=String(reader.result);notice('');renderEditor();};reader.onerror=()=>notice('無法讀取影像。');reader.readAsDataURL(f);});
+document.addEventListener('change',async e=>{
+ const el=e.target;
+ if(el.id==='att-consent'){
+  if(!el.checked&&ATT.some(([k])=>att[k])&&!confirm('取消勾選會移除所有已上傳的證件與存摺影像。繼續？')){el.checked=true;return;}
+  attConsent=el.checked;if(!attConsent)clearAtt();renderEditor();$('att-consent')?.focus();return;
+ }
+ if(el.id!=='att-file')return;
+ const f=el.files[0],k=attKey;el.value='';attKey='';if(!f||!attConsent||!Object.hasOwn(att,k))return;
+ if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>15*1024*1024){notice('請選擇 15 MB 以內的 JPG、PNG 或 WebP 影像。');return;}
+ const url=URL.createObjectURL(f);
+ try{att[k]=toJPEG(await loadImg(url));notice('');renderEditor();}catch{notice('無法讀取這張影像，請改用 JPG 或 PNG。');}finally{URL.revokeObjectURL(url);}
+});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===null)&&e.newValue!==expected){blocked=true;errorText='其他分頁已更新或清除紀錄。請先匯出畫面備份，再重新載入，避免互相覆蓋。';storageMessage();renderEditor();}});
 window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
 load();
