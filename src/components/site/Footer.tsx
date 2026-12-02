@@ -11,6 +11,9 @@ export function Footer() {
         <div>
           <p className="font-medium text-neutral-800">Dong Tools</p>
           <p className="mt-1">一些工作中慢慢做出來的小工具。</p>
+          <p className="mt-1 text-neutral-400">
+            © 2026 Dong Lin Photo · 保留所有權利
+          </p>
           {totalUsage !== null && (
             <p className="mt-1 text-neutral-400">
               目前已記錄 {totalUsage.toLocaleString()} 次工具頁瀏覽。
