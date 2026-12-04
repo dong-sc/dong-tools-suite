@@ -287,6 +287,10 @@ function rocDate(iso, long = false) {
   - `hb-subset.wasm`（harfbuzzjs）：把字型子集化成只含用到的字。不用 fontkit 的子集化，它會讓部分中文字消失。子集化時拿掉 GSUB／GPOS 等排版表，否則會換成異體字形、數字間距錯亂。
   - `NotoSansTC-Regular-cp950.ttf.gz`：Noto Sans TC 可變字型取 wght 400，子集化成 CP950（Big5）字集後 gzip。伺服器若自動解壓，程式會看檔頭判斷，不會重複解壓。
   - 授權見同資料夾 `LICENSES.txt`。
+- 另一個輸出是 **Word（.docx）**，為主要按鈕：Word、Pages、Google 文件都能開，照片直接拖曳或貼進附件頁的虛線框（框會隨照片長高），Mac 用戶不必找 PDF 程式。`wordDoc()` 手寫 OOXML，再用 `zipStore()` 包成不壓縮的 ZIP，不載入任何元件。
+  - 只指定 Arial，中文字型交給各程式預設；不用 Microsoft JhengHei、MS Gothic，也不用勾選框內容控制項，否則 Pages 打開會跳遺失字體與「不支援格式組件」警告。勾選項目是文字 ☐，說明請執行者改成 ■。
+  - 分頁用 `<w:br w:type="page"/>`；附件框是虛線框表格列，高度設 `atLeast`。
+- 可填寫 PDF 可加一行 PDF 填寫工具的網址（`payer.fillLink`，預設開），告訴執行者用它放身分證、存摺照片與簽名圖。Word 版不加這行。
 - 收到回傳的 PDF 時，付款方要自己核對金額與事由；PDF 表單無法防止修改，畫面上要寫明，不假裝能防竄改。
 
 ## 10. 檔名規則

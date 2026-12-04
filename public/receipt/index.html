@@ -348,6 +348,7 @@ ${cards?`<div class="cards">${cards}</div>`:''}${att.passbook?`<div class="book"
 /* 付款方模式：付款方填好支付單位、事由與金額，輸出留好空格的 PDF，交給執行者自己填個資。
    HTML 預覽與可填寫 PDF 共用同一份內容，兩邊文字不會不一致。 */
 const DOC_TYPES={receipt:'領據',labor:'勞務報酬單'};
+const FILL_URL='https://simple-pdf.donglinphoto.com';
 const PAYEE_ROWS=[[['姓名','name',20,'受領人姓名'],['身分證字號','idNo',10,'身分證字號或居留證號']],[['戶籍地址','address',80,'戶籍地址']],[['聯絡電話','phone',20,'聯絡電話'],['電子郵件','email',60,'電子郵件']],[['匯款銀行','bankName',30,'銀行名稱（含代碼）'],['分行','bankBranch',30,'分行']],[['帳號','account',24,'匯款帳號'],['戶名','accountName',30,'戶名']]];
 function payerIssues(r){
  const err=[],warn=[],c=calc(r);
@@ -369,7 +370,8 @@ function payerDoc(r,o={}){
  if(r.category!=='none')notes.push(['所得人身分',r.residency==='resident'?'境內居住者':'非居住者']);
  if(c.expense&&c.income)notes.push(['實支費用',`${fmt(c.expense)} 元，不計入所得`]);
  if(r.note.trim())notes.push(['備註',r.note.trim()]);
- const foot=['填寫方式：用電腦打開這份 PDF（Mac 預覽程式、Adobe Acrobat Reader、Chrome 或 Edge），點淡藍色格子直接輸入，按 Tab 移到下一格。簽名可用 PDF 程式的「簽名」功能放進簽章欄，或列印後親簽、蓋章。'];
+ const word=o.format==='word',foot=[word?'填寫方式：用 Word、Pages 或 Google 文件打開這個檔案，在淡藍色格子直接輸入，勾選時把 ☐ 改成 ■；附件頁的框內可以直接拖曳或貼上照片。簽名可插入簽名圖片，或列印後親簽、蓋章。填好後可直接回傳這個檔案，或另存成 PDF 再回傳。':'填寫方式：用電腦打開這份 PDF（Mac 預覽程式、Adobe Acrobat Reader、Chrome 或 Edge），點淡藍色格子直接輸入，按 Tab 移到下一格。簽名可用 PDF 程式的「簽名」功能放進簽章欄，或列印後親簽、蓋章。'];
+ if(!word&&o.fillLink)foot.push(`要放身分證、存摺照片或簽名圖：用 Dong Tools 的 PDF 填寫工具打開這份 PDF 最方便（${FILL_URL}），免安裝、檔案不會上傳。`);
  if(o.contact?.trim())foot.push(`填好後請回傳給：${o.contact.trim()}`);
  foot.push(`本文件所載個人資料，僅供${payer}辦理本筆給付、扣繳憑單申報與匯款作業使用；未經受領人同意，不得作其他用途。目的完成後，請依《個人資料保護法》妥善保存或刪除。`);
  return {c,d,labor,payer,reason,kind,notes,foot,
@@ -381,7 +383,7 @@ function payerDoc(r,o={}){
    assume:`上方試算以「${r.residency==='resident'?'境內居住者':'非居住者'}」${r.nhiMode==='exempt'?'、免扣補充保費':r.nhiMode==='manual'?'':'、需扣補充保費'}計算。勾選內容與試算不同時，實際扣繳與實領金額以付款單位重新核算為準。`,
    residency:[['resident','境內居住者（一年內在臺居住滿 183 天）'],['nonresident','非居住者']],
    nhi:r.nhiMode==='exempt'?'':'符合免扣二代健保補充保費資格（例如在職業工會投保），已附證明文件'},
-  attNote:`可用 PDF 程式插入影像放進框內，或列印後黏貼影本。影本請加註「僅供${payer}「${reason}」${kind}使用，他用無效」。`};
+  attNote:`${word?'把照片拖曳或貼到框內，照片會自動縮到框的寬度。':o.fillLink?`用 PDF 填寫工具（${FILL_URL}）打開即可把照片放進框內，或列印後黏貼影本。`:'可用 PDF 程式插入影像放進框內，或列印後黏貼影本。'}影本請加註「僅供${payer}「${reason}」${kind}使用，他用無效」。`};
 }
 function blankHTML(r,o){
  const x=payerDoc(r,o);
@@ -498,6 +500,88 @@ async function fillablePDF(L,fk,getFont,r,o={}){
  doc.setTitle(`${x.kind}（待受領人填寫）${x.payer} ${x.reason}`,{showInWindowTitleBar:true});doc.setCreator('Dong Tools 領據與勞報單製作');doc.setProducer('Dong Tools');doc.setLanguage('zh-TW');
  return doc.save();
 }
+/* 只存不壓縮的 ZIP：.docx 就是幾個 XML 包成 ZIP，不需要另外載入套件。 */
+function zipStore(files){
+ const enc=new TextEncoder(),T=zipStore.t??=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});
+ const crc=b=>{let c=~0;for(const v of b)c=T[(c^v)&255]^(c>>>8);return (~c)>>>0;};
+ const parts=[],central=[];let off=0;
+ const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+ for(const f of files){
+  const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,c=crc(data);
+  const common=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(33),...u32(c),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)];
+  const head=new Uint8Array([...u32(0x04034b50),...common]);
+  parts.push(head,name,data);
+  central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+  off+=head.length+name.length+data.length;
+ }
+ const size=central.reduce((n,b)=>n+b.length,0);
+ const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(size),...u32(off),...u16(0)]);
+ const all=[...parts,...central,end],out=new Uint8Array(all.reduce((n,b)=>n+b.length,0));let p=0;for(const b of all){out.set(b,p);p+=b.length;}
+ return out;
+}
+/* Word 版（.docx）：版面用表格固定，受領人格子是淡藍底的空白儲存格，附件頁是可以直接拖曳照片進去的框。
+   Word、Pages、Google 文件都能開；Word 裡的勾選框可以直接點。 */
+function wordDoc(r,o={}){
+ const x=payerDoc(r,{...o,format:'word'}),X=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]);
+ const PW=11906,PH=16838,MG=1077,CW=PW-MG*2,MUTE='66665F',FILL='EEF2FF';
+ const run=(t,{b,sz,color,sp}={})=>`<w:r><w:rPr>${b?'<w:b/>':''}${color?`<w:color w:val="${color}"/>`:''}${sp?`<w:spacing w:val="${sp}"/>`:''}${sz?`<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
+ const para=(runs,{align,before=0,after=80,border,keep}={})=>`<w:p><w:pPr>${keep?'<w:keepNext/>':''}${border?'<w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="BFBFB8"/></w:pBdr>':''}<w:spacing w:before="${before}" w:after="${after}"/>${align?`<w:jc w:val="${align}"/>`:''}</w:pPr>${runs}</w:p>`;
+ const P=(t,opt={},ro={})=>para(run(t,ro),opt);
+ const B=(sides,val='single',sz=4,color='4D4D48')=>`<w:tcBorders>${['top','left','bottom','right'].map(s=>`<w:${s} w:val="${sides.includes(s)?val:'nil'}" w:sz="${sz}" w:space="0" w:color="${color}"/>`).join('')}</w:tcBorders>`;
+ const cell=(w,content,{span,vmerge,shade,borders='',valign='center'}={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span?`<w:gridSpan w:val="${span}"/>`:''}${vmerge?`<w:vMerge${vmerge==='start'?' w:val="restart"':''}/>`:''}${borders}${shade?`<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>`:''}<w:vAlign w:val="${valign}"/></w:tcPr>${content||'<w:p/>'}</w:tc>`;
+ const table=(cols,rows,{borders=true}={})=>`<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((a,b)=>a+b,0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${borders?'<w:tblBorders><w:top w:val="single" w:sz="6" w:color="4D4D48"/><w:left w:val="single" w:sz="6" w:color="4D4D48"/><w:bottom w:val="single" w:sz="6" w:color="4D4D48"/><w:right w:val="single" w:sz="6" w:color="4D4D48"/><w:insideH w:val="single" w:sz="4" w:color="BFBFB8"/><w:insideV w:val="single" w:sz="4" w:color="BFBFB8"/></w:tblBorders>':'<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>'}<w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+ const row=(cells,h,rule='atLeast')=>`<w:tr>${h?`<w:trPr><w:trHeight w:val="${h}" w:hRule="${rule}"/><w:cantSplit/></w:trPr>`:''}${cells.join('')}</w:tr>`;
+ const cp=(t,opt={},ro={})=>para(run(t,ro),{after:0,...opt});
+ const tick=()=>'<w:r><w:t>☐</w:t></w:r>';
+ const body=[];
+ body.push(P(x.title,{align:'center',after:r.no?0:240},{b:true,sz:44,sp:x.labor?20:0}));
+ if(r.no)body.push(P('編號 '+r.no,{align:'right',after:160},{sz:18,color:MUTE}));
+ body.push(P(x.lead,{after:160},{sz:22}));
+ body.push(table([1300,CW-1300-2600,2600],[row([cell(1300,cp('新臺幣',{},{sz:18,color:MUTE})),cell(CW-3900,cp(upper(x.c.gross),{},{b:true,sz:30})),cell(2600,cp('NT$ '+fmt(x.c.gross),{align:'right'},{sz:22}))],620)]));
+ body.push(P('',{after:120}));
+ const k1=CW-1500-1900;
+ body.push(table([k1,1500,1900],[row([cell(k1,cp('項目',{},{sz:17,color:MUTE})),cell(1500,cp('性質',{},{sz:17,color:MUTE})),cell(1900,cp('金額（元）',{align:'right'},{sz:17,color:MUTE}))],360),...r.items.map(i=>row([cell(k1,cp(i.desc,{},{sz:20})),cell(1500,cp(KIND[i.kind],{},{sz:20})),cell(1900,cp(fmt(i.amount),{align:'right'},{sz:20}))],400))]));
+ body.push(P('',{after:120}));
+ const half=Math.floor(CW/2),cl=[1300,half-1300,half-1500,1500],calcRows=[...x.calc.map(([k,v])=>[k,v,false]),['實領金額',fmt(x.c.net),true]],n=Math.max(x.notes.length,calcRows.length);
+ body.push(table(cl,Array.from({length:n},(_,i)=>{const nt=x.notes[i],cr=calcRows[i];return row([cell(cl[0],nt?cp(nt[0],{},{sz:17,color:MUTE}):''),cell(cl[1],nt?cp(nt[1],{},{sz:19}):''),cell(cl[2],cr?cp(cr[0],{},{sz:cr[2]?21:18,b:cr[2],color:cr[2]?'':MUTE}):'',{borders:cr?.[2]?B(['top'],'single',8):''}),cell(cl[3],cr?cp(cr[1],{align:'right'},{sz:cr[2]?24:20,b:cr[2]}):'',{borders:cr?.[2]?B(['top'],'single',8):''})],300);}),{borders:false}));
+ body.push(P('新臺幣'+upper(x.c.net),{align:'right',after:200},{sz:18,color:MUTE}));
+ body.push(para(run(x.labor?'給付單位　':'此　致　',{sz:21})+run(x.payer,{b:true,sz:24})+(r.payerTaxId?run('　統一編號 '+r.payerTaxId,{sz:18,color:MUTE}):''),{after:240}));
+ body.push(para(run('受領人填寫',{b:true,sz:20})+run('　淡藍色格子點一下直接輸入',{sz:17,color:MUTE}),{after:80,keep:true}));
+ const SW=2200,TW=CW-SW,LB=1250,HV=Math.floor(TW/2)-LB,pc=[LB,HV,LB,TW-LB*2-HV,SW];
+ body.push(table(pc,PAYEE_ROWS.map((rw,i)=>{const sign=cell(SW,i?'':cp('受領人簽名或蓋章',{align:'center'},{sz:16,color:MUTE}),{vmerge:i?'cont':'start',valign:'top'});
+  const cs=rw.length===1?[cell(LB,cp(rw[0][0],{},{sz:17,color:MUTE})),cell(TW-LB,'',{span:3,shade:FILL})]:rw.flatMap(([k],j)=>[cell(LB,cp(k,{},{sz:17,color:MUTE})),cell(j?pc[3]:HV,'',{shade:FILL})]);
+  return row([...cs,sign],520);})));
+ if(x.declare){
+  body.push(para(run('受領人聲明　',{b:true,sz:19})+run('所得人身分（擇一）：',{sz:18})+x.declare.residency.map(([,t])=>tick()+run(' '+t+'　',{sz:18})).join(''),{before:200,after:60}));
+  if(x.declare.nhi)body.push(para(run('　　　　　　',{sz:18})+tick()+run(' '+x.declare.nhi,{sz:18}),{after:60}));
+  body.push(P(x.declare.assume,{after:120},{sz:16,color:MUTE}));
+ }
+ body.push(P(`中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日`,{align:'right',before:240,after:240},{sz:22}));
+ x.foot.forEach((t,i)=>body.push(P(t,{border:!i,after:60},{sz:16,color:MUTE})));
+ body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+ body.push(P('附件　身分證明文件及匯款帳戶影本',{after:60},{b:true,sz:28}));
+ body.push(P(`${x.payer}「${x.reason}」${x.kind}附件`,{after:60},{sz:19,color:MUTE}));
+ body.push(P(x.attNote,{after:200},{sz:17,color:MUTE}));
+ const dash=B(['top','left','bottom','right'],'dashed',6,'9A9A93'),fw=Math.floor((CW-300)/2);
+ const frame=(w,label)=>cell(w,cp(label,{align:'center'},{sz:18,color:MUTE})+cp('把照片拖曳或貼到這裡',{align:'center'},{sz:16,color:'9A9A93'}),{borders:dash});
+ body.push(table([fw,300,fw],[row([frame(fw,'身分證正面'),cell(300,'',{borders:B([])}),frame(fw,'身分證反面')],Math.round(fw*54/85.6))],{borders:false}));
+ body.push(P('',{after:200}));
+ const bw=Math.round(fw*1.3);
+ body.push(table([bw],[row([frame(bw,'存摺封面（戶名、帳號頁）')],Math.round(bw/1.45))],{borders:false}));
+ body.push(P('以上影本與正本相符　受領人簽章：＿＿＿＿＿＿＿＿＿＿',{before:400},{sz:20}));
+ const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+ const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:color w:val="1A1A18"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+ const title=`${x.kind}（待受領人填寫）${x.payer} ${x.reason}`;
+ return zipStore([
+  {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'},
+  {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'},
+  {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+  {name:'word/document.xml',data:doc},
+  {name:'word/styles.xml',data:styles},
+  {name:'docProps/core.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${X(title)}</dc:title><dc:creator>Dong Tools 領據與勞報單製作</dc:creator><dc:language>zh-TW</dc:language></cp:coreProperties>`},
+ ]);
+}
 function validate(data){
  const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
  const str=(v,max)=>typeof v==='string'&&v.length<=max,digits=v=>str(v,9)&&/^\d{0,9}$/.test(v);
@@ -525,8 +609,8 @@ let att={idFront:'',idBack:'',passbook:''},attConsent=false,attKey='',printAck=f
 const clearAtt=()=>{att={idFront:'',idBack:'',passbook:''};};
 /* 付款方模式設定：只有模式、文件格式與回傳聯絡方式，不含受領人個資；另存一個 key，不進備份。 */
 const PAYER_KEY='dong-tools:receipt:payer:v1';
-let payer={mode:'payee',contact:''};
-try{const v=JSON.parse(localStorage.getItem(PAYER_KEY)||'null');if(v&&['payee','payer'].includes(v.mode)&&typeof v.contact==='string')payer={mode:v.mode,contact:v.contact.slice(0,120)};}catch{}
+let payer={mode:'payee',contact:'',fillLink:true};
+try{const v=JSON.parse(localStorage.getItem(PAYER_KEY)||'null');if(v&&['payee','payer'].includes(v.mode)&&typeof v.contact==='string')payer={mode:v.mode,contact:v.contact.slice(0,120),fillLink:v.fillLink!==false};}catch{}
 const savePayer=()=>{try{localStorage.setItem(PAYER_KEY,JSON.stringify(payer));}catch{}};
 const isPayer=()=>payer.mode==='payer',docType=(r=current())=>r&&Object.hasOwn(DOC_TYPES,r.docType)?r.docType:'receipt',docKind=(r=current())=>DOC_TYPES[docType(r)];
 function applyMode(){
@@ -607,11 +691,12 @@ ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯�
 </fieldset>
 ${isPayer()?`<div class="head minor"><h3><span class="step">4</span> 輸出給執行者</h3></div>
 <div class="grid">
-<label>填好後回傳給（印在 PDF 上）<input data-payer="contact" value="${esc(payer.contact)}" maxlength="120" placeholder="例：王小姐 02-2345-6789／LINE"></label>
+<label>填好後回傳給（印在文件上）<input data-payer="contact" value="${esc(payer.contact)}" maxlength="120" placeholder="例：王小姐 02-2345-6789／LINE"></label>
 </div>
-<p class="help">受領人的姓名、證號、地址與匯款帳戶都留成可填寫的格子。執行者用電腦打開 PDF 就能直接輸入；簽名與證件影本用 PDF 程式的簽名、插入圖片功能，或列印後簽名黏貼。</p>
+<p class="help">受領人的姓名、證號、地址與匯款帳戶都留成空白格子。<b>Word 版</b>：Word、Pages、Google 文件都能開，照片直接拖進框裡，最好填。<b>PDF 版</b>：版面每台電腦都一樣，文字可直接輸入，但放照片要靠 PDF 程式。</p>
+<label class="check"><input type="checkbox" data-payer="fillLink" ${payer.fillLink?'checked':''}><span>PDF 版附上 PDF 填寫工具的網址<small>告訴執行者用 ${FILL_URL.replace('https://','')} 打開 PDF，就能直接放身分證、存摺照片與簽名圖。</small></span></label>
 <div class="printarea"><div class="head"><h3>輸出前檢查</h3></div><div id="checks"></div>
-<div class="actions"><button class="primary" data-action="fillable">下載可填寫 PDF</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已寄出'}</button></div><p class="help">第一次輸出會下載約 5 MB 的中文字型與 PDF 元件，之後會快很多。收到回傳的 PDF 時，請核對金額與事由：PDF 表單無法防止對方修改。</p></div>
+<div class="actions"><button class="primary" data-action="word">下載 Word（.docx）</button><button data-action="fillable">下載可填寫 PDF</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已寄出'}</button></div><p class="help">PDF 第一次輸出會下載約 5 MB 的中文字型與 PDF 元件，之後會快很多。收到回傳的檔案時，請核對金額與事由：Word 與 PDF 表單都無法防止對方修改。</p></div>
 `:`<div class="head minor"><h3><span class="step">4</span> 簽名與附件影本</h3></div>
 <div class="sig"><div class="sig-preview" id="sig-preview">${sigURL?`<img src="${esc(sigURL)}" alt="簽名或印章預覽">`:'列印後親簽'}</div><div><div class="actions"><button class="small" data-action="sig">選擇簽名／印章影像</button>${sigURL?'<button class="small quiet danger" data-action="sig-clear">移除</button>':''}</div><p class="help">手機照片、掃描檔都可以，會自動縮小。影像只在目前頁面使用，不保存。部分單位只收親簽或蓋章正本，使用影像前請先確認。</p></div></div>
 ${sigMsg?`<p class="field-note bad" role="alert">${esc(sigMsg)}</p>`:''}
@@ -713,7 +798,7 @@ const markCache={};
 async function drawPreview(){
  const r=current();$('preview-pane').hidden=!r;if(!r)return;
  const text=wmText(r,docKind()),marked={};
- if(isPayer()){const doc=previewDoc();doc.body.innerHTML=receiptHTML(r,null,'',{},{blank:true,docType:docType(r),contact:payer.contact});fitPreview();return;}
+ if(isPayer()){const doc=previewDoc();doc.body.innerHTML=receiptHTML(r,null,'',{},{blank:true,docType:docType(r),contact:payer.contact,fillLink:payer.fillLink});fitPreview();return;}
  for(const [k] of ATT){if(!att[k])continue;const c=markCache[k];if(!c||c.src!==att[k]||c.text!==text)markCache[k]={src:att[k],text,out:await watermark(att[k],text)};marked[k]=markCache[k].out;}
  const doc=previewDoc();doc.body.innerHTML=receiptHTML(r,data.profile,sigURL,marked,{docType:docType(r)});
  await Promise.all([...doc.images].map(i=>i.decode().catch(()=>{})));fitPreview();
@@ -740,11 +825,17 @@ function pdfTools(){
  })().catch(e=>{pdfKit=null;throw e;});
 }
 
+function exportWord(r){
+ const {err}=payerIssues(r);if(err.length)throw Error('請先補齊必填欄位：\n'+err.join('\n'));
+ const url=URL.createObjectURL(new Blob([wordDoc(r,{docType:docType(r),contact:payer.contact})],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})),a=document.createElement('a');
+ a.href=url;a.download=`${fileName(docKind(r),r.payer,r.reason,r.date,'待填')}.docx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ notice('已下載 Word 檔，用 LINE 或 Email 傳給執行者即可。');window.DongCasework?.showNext();
+}
 async function exportFillable(r,btn){
  const {err}=payerIssues(r);if(err.length)throw Error('請先補齊必填欄位：\n'+err.join('\n'));
  const label=btn.textContent;btn.disabled=true;btn.textContent='產生中⋯';btn.setAttribute('aria-busy','true');
  try{
-  const {L,fk,getFont}=await pdfTools(),bytes=await fillablePDF(L,fk,getFont,r,{docType:docType(r),contact:payer.contact});
+  const {L,fk,getFont}=await pdfTools(),bytes=await fillablePDF(L,fk,getFont,r,{docType:docType(r),contact:payer.contact,fillLink:payer.fillLink});
   const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');
   a.href=url;a.download=`${fileName(docKind(r),r.payer,r.reason,r.date,'待填')}.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   notice('已下載可填寫 PDF，用 LINE 或 Email 傳給執行者即可。');window.DongCasework?.showNext();
@@ -756,7 +847,7 @@ $('import').onclick=()=>$('import-file').click();
 $('import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>LIMIT)throw Error('備份超過 2 MB。');const next=JSON.parse(await f.text());validate(next);const ids=new Set(data.receipts.map(r=>r.id)),add=next.receipts.filter(r=>!ids.has(r.id)),useProfile=!data.profile.name.trim()&&next.profile.name.trim();if(!confirm(`加入 ${add.length} 張新領據？\n${next.receipts.length-add.length} 張已存在，會略過。${useProfile?'\n也會帶入備份中的受領人資料。':''}`))return;if(update(d=>{d.receipts.push(...structuredClone(add));if(useProfile)d.profile=structuredClone(next.profile);})){fillProfile();notice(`已加入 ${add.length} 張領據。`);}}catch(err){notice(err.message||'無法讀取備份檔。');}};
 const newDoc=e=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0],r=newReceipt(last,e.currentTarget.dataset.type);if(update(d=>d.receipts.push(r),false)){active=r.id;notice('');renderList();renderEditor();$('editor').querySelector('[data-field=payer]')?.focus();}};
 $('new-receipt').onclick=newDoc;$('new-labor').onclick=newDoc;
-$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);localStorage.removeItem(PAYER_KEY);payer={mode:payer.mode,contact:''};active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
+$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);localStorage.removeItem(PAYER_KEY);payer={mode:payer.mode,contact:'',fillLink:true};active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
 $('remember').onchange=e=>{update(d=>{d.profile.rememberSensitive=e.target.checked;},false);};
 document.addEventListener('input',e=>{
  const el=e.target;if(el.disabled)return;
@@ -781,6 +872,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  const r=current();if(!r)return;
  if(a==='print'){await printReceipt(r);return;}
  if(a==='fillable'){await exportFillable(r,b);return;}
+ if(a==='word'){exportWord(r);return;}
  if(a==='sig'){$('sig-file').click();return;}
  if(a==='sig-clear'){sigURL='';sigMsg='';renderEditor();return;}
  if(a==='att'){if(!attConsent)return;attKey=b.dataset.key;$('att-file').click();return;}
@@ -804,7 +896,7 @@ document.addEventListener('change',async e=>{
  const f=el.files[0],k=attKey;el.value='';attKey='';if(!f||!attConsent||!Object.hasOwn(att,k))return;
  try{att[k]=await readImage(f,2000);attMsg='';}catch(err){attMsg=err.message;}renderEditor();
 });
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.payer==='mode'&&el.checked){payer.mode=el.value;savePayer();applyMode();notice('');renderList();renderEditor();}else if(el.dataset.payer==='docType'){const v=Object.hasOwn(DOC_TYPES,el.value)?el.value:'receipt';if(editReceipt(r=>{r.docType=v;}))document.querySelector(`[data-payer=docType][value="${v}"]`)?.focus();}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.payer==='mode'&&el.checked){payer.mode=el.value;savePayer();applyMode();notice('');renderList();renderEditor();}else if(el.dataset.payer==='fillLink'){payer.fillLink=el.checked;savePayer();schedulePreview();}else if(el.dataset.payer==='docType'){const v=Object.hasOwn(DOC_TYPES,el.value)?el.value:'receipt';if(editReceipt(r=>{r.docType=v;}))document.querySelector(`[data-payer=docType][value="${v}"]`)?.focus();}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.payer==='contact'){payer.contact=el.value.slice(0,120);savePayer();schedulePreview();}});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===null)&&e.newValue!==expected){blocked=true;errorText='其他分頁已更新或清除紀錄。請先匯出畫面備份，再重新載入，避免互相覆蓋。';storageMessage();renderEditor();}});
 window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
