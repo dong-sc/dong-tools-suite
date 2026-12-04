@@ -25,6 +25,9 @@ const {
   stored,
   payerIssues,
   wordDoc,
+  bankNormalize,
+  bankLabel,
+  accountLabel,
 } = context;
 
 const receipt = (over = {}) => ({
@@ -468,4 +471,45 @@ test("payee Word export fills in the profile and embeds signature and copies", (
     wordDoc(receipt(), { docType: "receipt", profile: profile() }),
   )["word/document.xml"];
   assert.doesNotMatch(plain, /w:type="page"|見次頁/);
+});
+
+test("bank input is tidied to code and name, accounts are grouped for printing", () => {
+  assert.equal(bankNormalize("700"), "700 中華郵政");
+  assert.equal(bankNormalize("郵局"), "700 中華郵政");
+  assert.equal(bankNormalize("中信"), "822 中國信託");
+  assert.equal(bankNormalize("臺新"), "812 台新銀行");
+  assert.equal(bankNormalize("012 富邦銀行"), "012 台北富邦");
+  assert.equal(bankNormalize("某某區農會"), "某某區農會");
+  assert.equal(bankNormalize("銀行"), "銀行");
+  assert.equal(bankLabel("700 中華郵政"), "中華郵政（700）");
+  assert.equal(bankLabel("某某區農會"), "某某區農會");
+  assert.equal(accountLabel("0001-2345 678901"), "0001 2345 6789 01");
+  const warns = (over) => issues(receipt(), profile(over)).warn.join();
+  assert.match(
+    warns({ bankName: "某某區農會", account: "12345678901" }),
+    /3 碼代碼/,
+  );
+  assert.match(
+    warns({ bankName: "700 中華郵政", account: "1234567" }),
+    /郵局帳號應為 14 碼/,
+  );
+  assert.doesNotMatch(
+    warns({ bankName: "700 中華郵政", account: "00012345678901" }),
+    /碼/,
+  );
+  assert.match(
+    warns({ bankName: "822 中國信託", account: "12345" }),
+    /10～16 碼/,
+  );
+  const out = receiptHTML(
+    receipt(),
+    profile({
+      bankName: "700 中華郵政",
+      bankBranch: "某某分局",
+      account: "00012345678901",
+    }),
+    "",
+  );
+  assert.match(out, /中華郵政（700） 某某分局/);
+  assert.match(out, /0001 2345 6789 01/);
 });

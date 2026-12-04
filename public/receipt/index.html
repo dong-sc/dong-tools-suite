@@ -180,9 +180,10 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 </div>
 <h3 class="minor">匯款帳戶 <small class="local">選填，付款單位轉帳用</small></h3>
 <div class="grid">
-<label>銀行名稱（含代碼）<input data-profile="bankName" maxlength="60" placeholder="例：012 台北富邦銀行"></label>
-<label>分行<input data-profile="bankBranch" maxlength="60" placeholder="例：信義分行"></label>
-<label>帳號<input data-profile="account" inputmode="numeric" autocomplete="off" maxlength="24" spellcheck="false"></label>
+<label>銀行<input data-profile="bankName" list="bank-list" maxlength="60" autocomplete="off" placeholder="輸入代碼或名稱，例：700 或 郵局"><span class="field-note">選清單會帶出代碼；農會等請自行加上代碼。</span></label>
+<datalist id="bank-list"></datalist>
+<label>分行（選填）<input data-profile="bankBranch" maxlength="60" placeholder="例：信義分行"></label>
+<label>帳號<input data-profile="account" inputmode="numeric" autocomplete="off" maxlength="24" spellcheck="false" placeholder="只填數字，空格與 - 會自動去掉"></label>
 <label>戶名<input data-profile="accountName" maxlength="60" placeholder="空白時印出受領人姓名"><span class="field-note" id="account-note"></span></label>
 </div>
 <label class="check" style="margin-top:16px"><input type="checkbox" id="remember"><span>在這個瀏覽器記住身分證字號與帳號<small>未勾選時，這兩欄只留在目前頁面；共用電腦請保持不勾選。</small></span></label>
@@ -207,6 +208,21 @@ const CATS={
  'none':{name:'非所得（實支實付）',code:'',hint:'只有代墊款或實報實銷費用，沒有報酬。'}
 };
 const KIND={income:'報酬',expense:'實支費用'};
+/* 常用金融機構代碼（財金資訊公司 3 碼代碼）：第一個名稱是顯示用，其餘是常見簡稱，用來把「郵局」「中信」這類輸入整理成「700 中華郵政」。 */
+const BANKS=[['004','臺灣銀行','台灣銀行','台銀'],['005','土地銀行','臺灣土地銀行','土銀'],['006','合作金庫','合庫'],['007','第一銀行','一銀'],['008','華南銀行','華銀'],['009','彰化銀行','彰銀'],['011','上海商銀','上海銀行'],['012','台北富邦','富邦'],['013','國泰世華','國泰'],['016','高雄銀行','高銀'],['017','兆豐銀行','兆豐'],['021','花旗銀行','花旗'],['048','王道銀行','王道'],['050','臺灣企銀','台企銀','台灣中小企業銀行'],['052','渣打銀行','渣打'],['053','台中銀行','台中商銀'],['054','京城銀行','京城'],['081','滙豐銀行','匯豐','滙豐'],['101','瑞興銀行','瑞興'],['102','華泰銀行','華泰'],['103','新光銀行','新光'],['108','陽信銀行','陽信'],['118','板信銀行','板信'],['147','三信銀行','三信'],['700','中華郵政','郵局','郵政'],['803','聯邦銀行','聯邦'],['805','遠東商銀','遠銀','遠東銀行'],['806','元大銀行','元大'],['807','永豐銀行','永豐'],['808','玉山銀行','玉山'],['809','凱基銀行','凱基'],['810','星展銀行','星展'],['812','台新銀行','台新'],['816','安泰銀行','安泰'],['822','中國信託','中信'],['823','將來銀行','將來'],['824','連線銀行','LINE Bank','LINE'],['826','樂天銀行','樂天']];
+/* 把銀行輸入整理成「代碼 名稱」；認不出來就原樣保留（農會、信用合作社等不在清單內）。 */
+function bankNormalize(v){
+ const s=String(v??'').trim(),key=x=>x.replace(/臺/g,'台').replace(/\s/g,'').toLowerCase(),out=b=>`${b[0]} ${b[1]}`;
+ if(!s)return '';
+ const code=/^(\d{3})(?!\d)/.exec(s);if(code){const b=BANKS.find(b=>b[0]===code[1]);return b?out(b):s;}
+ const k=key(s),hit=BANKS.filter(b=>b.slice(1).some(n=>key(n)===k));if(hit.length===1)return out(hit[0]);
+ const near=k.length>=2?BANKS.filter(b=>b.slice(1).some(n=>key(n).includes(k)||k.includes(key(n)))):[];return near.length===1?out(near[0]):s;
+}
+/* 印在文件上：「700 中華郵政」→「中華郵政（700）」。 */
+function bankLabel(v){const m=/^(\d{3})\s+(.+)$/.exec(String(v??'').trim());return m?`${m[2]}（${m[1]}）`:String(v??'').trim();}
+function accountDigits(v){return String(v??'').replace(/[\s-]/g,'');}
+/* 帳號每 4 碼空一格，方便核對。 */
+function accountLabel(v){const d=accountDigits(v);return /^\d+$/.test(d)?d.replace(/(\d{4})(?=\d)/g,'$1 '):String(v??'').trim();}
 const PROFILE_KEYS=['name','idNo','address','phone','email','bankName','bankBranch','account','accountName','rememberSensitive'];
 const RECEIPT_KEYS=['id','no','date','payer','payerTaxId','reason','category','residency','items','taxMode','taxManual','nhiMode','nhiManual','note','issued'];
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,6 +301,11 @@ function issues(r,p){
  if(c.net<0)err.push('扣除後實領為負數，請檢查手動金額。');
  if(p.accountName.trim()&&p.name.trim()&&p.accountName.trim()!==p.name.trim())warn.push('匯款戶名與受領人不同，多數單位需另附委託書。');
  if(p.account.trim()&&!p.bankName.trim())warn.push('填了帳號但缺銀行名稱。');
+ if(p.bankName.trim()&&!/^\d{3}(?!\d)/.test(p.bankName.trim()))warn.push('匯款銀行沒有 3 碼代碼，付款單位轉帳時需要，請從清單選或補上代碼。');
+ const acct=accountDigits(p.account);
+ if(acct&&!/^\d+$/.test(acct))warn.push('帳號只能有數字。');
+ else if(acct&&/^700(?!\d)/.test(p.bankName.trim())&&acct.length!==14)warn.push(`郵局帳號應為 14 碼（局號 7 碼＋帳號 7 碼），目前 ${acct.length} 碼。`);
+ else if(acct&&(acct.length<10||acct.length>16))warn.push(`帳號 ${acct.length} 碼，一般銀行帳號為 10～16 碼，請再核對。`);
  return {err,warn};
 }
 function compliance(r,p,hasSig){
@@ -317,7 +338,7 @@ function receiptHTML(r,p,sig,att={},o={}){
  const contact=[['聯絡電話',p.phone],['電子郵件',p.email]].filter(([,v])=>v.trim());
  if(contact.length===2)pr.push(contact.map(([k,v])=>`<th>${k}</th><td>${esc(v)}</td>`).join(''));
  else if(contact.length)pr.push(`<th>${contact[0][0]}</th><td colspan="3">${esc(contact[0][1])}</td>`);
- if(p.account.trim()){pr.push(`<th>匯款銀行</th><td colspan="3">${esc(`${p.bankName} ${p.bankBranch}`.trim())}</td>`);pr.push(`<th>帳號</th><td class="mono">${esc(p.account)}</td><th>戶名</th><td>${esc(p.accountName.trim()||p.name)}</td>`);}
+ if(p.account.trim()){pr.push(`<th>匯款銀行</th><td colspan="3">${esc(`${bankLabel(p.bankName)} ${p.bankBranch}`.trim())}</td>`);pr.push(`<th>帳號</th><td class="mono">${esc(accountLabel(p.account))}</td><th>戶名</th><td>${esc(p.accountName.trim()||p.name)}</td>`);}
  const sign=`<td class="sign" rowspan="${pr.length}"><span>受領人簽名或蓋章</span>${sig?`<img src="${esc(sig)}" alt="">`:''}</td>`;
  return `<article class="sheet">
 <header class="head"><h1 class="serif">${labor?'勞務報酬單':'領　據'}</h1>${r.no?`<p class="no">編號 ${esc(r.no)}</p>`:''}</header>
@@ -349,7 +370,7 @@ ${cards?`<div class="cards">${cards}</div>`:''}${att.passbook?`<div class="book"
    HTML 預覽與可填寫 PDF 共用同一份內容，兩邊文字不會不一致。 */
 const DOC_TYPES={receipt:'領據',labor:'勞務報酬單'};
 const FILL_URL='https://simple-pdf.donglinphoto.com';
-const PAYEE_ROWS=[[['姓名','name',20,'受領人姓名'],['身分證字號','idNo',10,'身分證字號或居留證號']],[['戶籍地址','address',80,'戶籍地址']],[['聯絡電話','phone',20,'聯絡電話'],['電子郵件','email',60,'電子郵件']],[['匯款銀行','bankName',30,'銀行名稱（含代碼）'],['分行','bankBranch',30,'分行']],[['帳號','account',24,'匯款帳號'],['戶名','accountName',30,'戶名']]];
+const PAYEE_ROWS=[[['姓名','name',20,'受領人姓名'],['身分證字號','idNo',10,'身分證字號或居留證號']],[['戶籍地址','address',80,'戶籍地址']],[['聯絡電話','phone',20,'聯絡電話'],['電子郵件','email',60,'電子郵件']],[['銀行及代碼','bankName',30,'銀行名稱與 3 碼代碼，例：中華郵政 700'],['分行','bankBranch',30,'分行']],[['帳號','account',24,'匯款帳號'],['戶名','accountName',30,'戶名']]];
 function payerIssues(r){
  const err=[],warn=[],c=calc(r);
  if(!r.payer.trim())err.push('支付單位名稱未填。');
@@ -556,7 +577,7 @@ function wordDoc(r,o={}){
  if(p){
   prows=[[['受領人',p.name],['身分證／居留證號',p.idNo.toUpperCase()]],[['戶籍地址',p.address]]];
   const ct=[['聯絡電話',p.phone],['電子郵件',p.email]].filter(([,v])=>v.trim());if(ct.length)prows.push(ct);
-  if(p.account.trim())prows.push([['匯款銀行',`${p.bankName} ${p.bankBranch}`.trim()]],[['帳號',p.account],['戶名',p.accountName.trim()||p.name]]);
+  if(p.account.trim())prows.push([['匯款銀行',`${bankLabel(p.bankName)} ${p.bankBranch}`.trim()]],[['帳號',accountLabel(p.account)],['戶名',p.accountName.trim()||p.name]]);
  }
  const val=v=>p?cp(v,{},{sz:20}):'',sh=p?undefined:FILL;
  /* 簽名在簽章欄裡垂直置中：Word 儲存格只能整格對齊，所以用段前距把簽名推到標籤下方空間的中間。 */
@@ -887,8 +908,12 @@ const newDoc=e=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(
 $('new-receipt').onclick=newDoc;$('new-labor').onclick=newDoc;
 $('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);localStorage.removeItem(PAYER_KEY);payer={mode:payer.mode,fillLink:true};active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
 $('remember').onchange=e=>{update(d=>{d.profile.rememberSensitive=e.target.checked;},false);};
+/* 銀行清單：打代碼或名稱（含簡稱）都找得到；離開欄位時整理成「代碼 名稱」，帳號去掉空格與 -。 */
+$('bank-list').innerHTML=BANKS.map(b=>`<option value="${b[0]} ${b[1]}" label="${esc(b.slice(1).join('・'))}"></option>`).join('');
+document.addEventListener('change',e=>{const el=e.target,f=el.dataset?.profile;if(f!=='bankName'&&f!=='account')return;const v=f==='bankName'?bankNormalize(el.value):accountDigits(el.value);if(v!==el.value){el.value=v;update(d=>{d.profile[f]=v;},false);}});
 document.addEventListener('input',e=>{
  const el=e.target;if(el.disabled)return;
+ if(el.dataset.profile==='account'&&/[^\d\s-]/.test(el.value))el.value=el.value.replace(/[^\d\s-]/g,'');
  if(el.dataset.profile){update(d=>{d.profile[el.dataset.profile]=el.value;},false);return;}
  const r=current();if(!r||r.issued)return;
  const digits=(el.dataset.key==='amount'||['taxManual','nhiManual','payerTaxId'].includes(el.dataset.field));
