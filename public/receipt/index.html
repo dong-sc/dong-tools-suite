@@ -34,6 +34,7 @@ fieldset{padding:0;margin:0;border:0;min-width:0}fieldset:disabled input,fieldse
 summary{cursor:pointer;min-height:30px;padding:3px 0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:11px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px}
+.mode{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}.mode-label{font-size:13px;font-weight:600;color:var(--ink)}.payer-mode #profile{display:none}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .workspace{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
 .list{padding:14px 10px;position:sticky;top:18px;max-height:82vh;overflow:auto}.list h2{font-size:12px;color:var(--muted);padding:0 8px 10px}
@@ -164,6 +165,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 <li><b>PDF 由你保管。</b>另存的 PDF 離開這個工具後，保管責任就在你身上。不要傳到群組、公開雲端連結或未加密的信件，寄出後刪除本機副本。</li>
 <li><b>替別人填寫時，你就是蒐集個資的一方。</b>承辦人替講者或合作者代填，須先取得本人同意並告知用途，用完即刪。共用電腦不要勾選「記住」，離開前按頁尾「清除此工具的本機紀錄」並關閉分頁。</li>
 </ul></details><details><summary>免責聲明與資料處理說明</summary><p>本工具只協助整理領據格式，並依 115 年度（2026）公告門檻試算扣繳稅額與二代健保補充保費，不構成法律、稅務或會計意見。所得類別、扣繳與補充保費金額，以扣繳義務人（付款單位）及主管機關認定為準。</p><p>使用者應自行確認輸入內容正確，並確保有權使用所輸入及上傳的個人資料。文件列印、另存、傳送或交付後，保管責任由使用者自負；因此發生的個資外洩、冒用或其他損害，在法律允許的範圍內，Dong Tools 不負賠償責任。</p><p>領據文字存在目前瀏覽器的本機儲存空間，不跨裝置同步，請定期匯出備份。身分證字號與銀行帳號預設不寫入儲存空間，勾選「記住」後才會保存在這個瀏覽器。頁面開啟時會向第三方計數服務 Abacus 送出一次瀏覽計數，不含任何表單內容。</p></details></section>
+<section class="panel mode" aria-labelledby="mode-label"><span class="mode-label" id="mode-label">誰來填受領人資料？</span><div class="radios" role="radiogroup" aria-labelledby="mode-label"><label><input type="radio" name="mode" value="payee" data-payer="mode">我是領款人，自己開</label><label><input type="radio" name="mode" value="payer" data-payer="mode">我是付款方，做好交給執行者填</label></div></section>
 <section class="toolbar panel" aria-label="建立及備份"><button id="new-receipt">＋ 新增領據</button><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
 <div id="storage-note" class="note" role="alert" hidden></div><p id="message" class="note" role="status" hidden></p>
 <div class="workspace" id="workspace"><aside class="panel list" id="list" aria-label="領據清單"></aside><main class="main">
@@ -186,7 +188,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 </fieldset></div></details>
 <div id="editor"></div><div data-casework-next></div>
 </main><aside class="panel cw-preview" id="preview-pane" aria-label="領據預覽" hidden><p class="cw-preview-head"><span>預覽</span><span>與列印相同</span></p><div class="cw-preview-box" id="preview-box"><iframe id="preview-frame" title="領據列印預覽" tabindex="-1" aria-hidden="true"></iframe></div><p class="cw-preview-note" id="preview-note" hidden></p></aside></div>
-<section class="tool-guide-content" aria-label="個人領據製作使用說明"><h2>個人領據製作工具可以做什麼？</h2><p>接案、演講、兼職收到報酬時，付款單位常要求開立個人領據。這個工具把領據該有的欄位排好，金額自動換成中文大寫，並依所得類別試算代扣的所得稅與二代健保補充保費，最後印成 A4 給你簽名或蓋章。</p><h2>三步使用方法</h2><ol><li>填一次受領人資料：姓名、身分證字號、戶籍地址，需要轉帳時再填匯款帳戶。</li><li>新增領據，填支付單位、受領事由與金額，選擇所得類別；有交通費等實支費用可另列，不計入所得。</li><li>看完檢查清單，列印領據，在簽章欄親簽或蓋章後交給付款單位。</li></ol><h2>常見問題</h2><details><summary>領據要寫哪些內容才算合格？</summary><p>依《政府支出憑證處理要點》第五點，收據應由受領人簽名，並記明受領事由、實收數額、支付機關名稱、受領人姓名與身分證明文件字號（或統一編號），以及開立日期。這個工具會逐項檢查，金額另以中文大寫列出，降低塗改疑慮。民間公司通常也沿用相同格式；個別單位另有欄位要求時，以付款單位規定為準。</p></details><details><summary>扣繳與二代健保是怎麼算的？</summary><p>境內居住者：執行業務所得（9A）與稿費、講演鐘點費（9B）按 10% 扣繳，每次應扣稅額未超過 2,000 元免扣；兼職薪資（50）單次給付達 115 年度起扣標準 90,501 元才按 5% 扣繳。補充保費費率 2.11%，9A、9B 單次給付達 20,000 元起扣，兼職薪資達基本工資 29,500 元起扣。非居住者稅率不同，工具會另行標示。扣繳稅額元以下捨去，補充保費四捨五入。</p></details><details><summary>交通費要算進所得嗎？</summary><p>實報實銷、附有單據的交通費或代墊款通常不屬所得，可選「實支費用」另列，不列入扣繳與補充保費計算。是否接受實支，仍以付款單位規定為準。</p></details><details><summary>可以免扣補充保費嗎？</summary><p>例如在職業工會加保者領取 9A 執行業務收入、未具健保投保資格者等情形，可向付款單位提出免扣取聲明並附證明。選擇「免扣取」後，領據會照實列出 0 元。</p></details><details><summary>要不要貼印花？</summary><p>工具不計算印花稅。付款單位若要求貼用，請依其規定辦理。</p></details><details><summary>付款單位要身分證和存摺影本，怎麼附？</summary><p>在「簽名與附件影本」上傳身分證正反面與存摺封面。列印時會另起一頁排好，影像上直接壓「僅供〔付款單位〕〔事由〕領據使用，他用無效」浮水印，存成 PDF 也去不掉。上傳時會重新壓縮影像，手機照片裡的拍攝地點等資訊不會帶進 PDF。</p></details><details><summary>資料會上傳嗎？</summary><p>不會。所有內容只在瀏覽器中處理。身分證字號與帳號預設不寫入瀏覽器儲存空間；證件、存摺與簽名影像只留在目前分頁，重新整理就清空，也不會進備份檔。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的報價、請款與文件工具</a></p></section>
+<section class="tool-guide-content" aria-label="個人領據製作使用說明"><h2>個人領據製作工具可以做什麼？</h2><p>接案、演講、兼職收到報酬時，付款單位常要求開立個人領據。這個工具把領據該有的欄位排好，金額自動換成中文大寫，並依所得類別試算代扣的所得稅與二代健保補充保費，最後印成 A4 給你簽名或蓋章。</p><h2>三步使用方法</h2><ol><li>填一次受領人資料：姓名、身分證字號、戶籍地址，需要轉帳時再填匯款帳戶。</li><li>新增領據，填支付單位、受領事由與金額，選擇所得類別；有交通費等實支費用可另列，不計入所得。</li><li>看完檢查清單，列印領據，在簽章欄親簽或蓋章後交給付款單位。</li></ol><h2>常見問題</h2><details><summary>領據要寫哪些內容才算合格？</summary><p>依《政府支出憑證處理要點》第五點，收據應由受領人簽名，並記明受領事由、實收數額、支付機關名稱、受領人姓名與身分證明文件字號（或統一編號），以及開立日期。這個工具會逐項檢查，金額另以中文大寫列出，降低塗改疑慮。民間公司通常也沿用相同格式；個別單位另有欄位要求時，以付款單位規定為準。</p></details><details><summary>扣繳與二代健保是怎麼算的？</summary><p>境內居住者：執行業務所得（9A）與稿費、講演鐘點費（9B）按 10% 扣繳，每次應扣稅額未超過 2,000 元免扣；兼職薪資（50）單次給付達 115 年度起扣標準 90,501 元才按 5% 扣繳。補充保費費率 2.11%，9A、9B 單次給付達 20,000 元起扣，兼職薪資達基本工資 29,500 元起扣。非居住者稅率不同，工具會另行標示。扣繳稅額元以下捨去，補充保費四捨五入。</p></details><details><summary>交通費要算進所得嗎？</summary><p>實報實銷、附有單據的交通費或代墊款通常不屬所得，可選「實支費用」另列，不列入扣繳與補充保費計算。是否接受實支，仍以付款單位規定為準。</p></details><details><summary>可以免扣補充保費嗎？</summary><p>例如在職業工會加保者領取 9A 執行業務收入、未具健保投保資格者等情形，可向付款單位提出免扣取聲明並附證明。選擇「免扣取」後，領據會照實列出 0 元。</p></details><details><summary>要不要貼印花？</summary><p>工具不計算印花稅。付款單位若要求貼用，請依其規定辦理。</p></details><details><summary>付款單位要身分證和存摺影本，怎麼附？</summary><p>在「簽名與附件影本」上傳身分證正反面與存摺封面。列印時會另起一頁排好，影像上直接壓「僅供〔付款單位〕〔事由〕領據使用，他用無效」浮水印，存成 PDF 也去不掉。上傳時會重新壓縮影像，手機照片裡的拍攝地點等資訊不會帶進 PDF。</p></details><details><summary>我是付款單位，可以做好交給執行者填嗎？</summary><p>可以。在頁首選「我是付款方」，填支付單位、事由、金額與所得類別，再按「下載可填寫 PDF」。受領人的姓名、證號、地址與匯款帳戶會留成可填寫的格子，執行者用電腦的預覽程式、Adobe Acrobat Reader、Chrome 或 Edge 打開就能直接輸入，簽名與證件影本用 PDF 程式的功能放進去，或列印後簽名黏貼。可選領據或勞務報酬單兩種格式。收到回傳的檔案時，請核對金額與事由。</p></details><details><summary>資料會上傳嗎？</summary><p>不會。所有內容只在瀏覽器中處理。身分證字號與帳號預設不寫入瀏覽器儲存空間；證件、存摺與簽名影像只留在目前分頁，重新整理就清空，也不會進備份檔。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的報價、請款與文件工具</a></p></section>
 <footer class="footer"><p>試算依 115 年度公告門檻，最終扣繳金額由付款單位計算，本工具不構成法律或稅務意見。印出後請親自簽名或蓋章。</p><p>領據與證件影本含個人資料，列印、另存與傳送後由使用者自行保管；因使用者保存或傳送不當所生之損害，在法律允許範圍內本工具不負賠償責任。</p><div><span id="save-status" role="status"></span><button id="clear" class="quiet danger">清除此工具的本機紀錄</button></div><p id="visitor-counter" class="visitor-counter" hidden></p><p class="cw-copy">© 2026 Dong Lin Photo · 保留所有權利</p></footer>
 </div>
 <noscript>請開啟 JavaScript，才能輸入資料與列印領據。</noscript>
@@ -297,7 +299,8 @@ const clip=(v,n)=>{v=String(v||'').trim();return v.length>n?v.slice(0,n)+'…':v
 /* 影本浮水印文字：寫明用途與日期，降低影本被挪作他用的風險。 */
 function wmText(r){const d=roc(r.date);return `僅供 ${clip(r.payer,20)||'〇〇'}「${clip(r.reason,18)||'〇〇'}」領據使用　他用無效　${d.y}.${d.m}.${d.d}`;}
 /* 列印用領據 HTML（純函式，不讀取畫面）。att 為已加浮水印的影像，鍵同 ATT。 */
-function receiptHTML(r,p,sig,att={}){
+function receiptHTML(r,p,sig,att={},o={}){
+ if(o.blank)return blankHTML(r,o);
  const c=calc(r),cat=CATS[r.category],d=roc(r.date),val=v=>String(v??'').trim()?esc(v):'';
  const minus=n=>n?'−'+fmt(n):'0',attached=ATT.filter(([k])=>att[k]).map(([,label])=>label);
  const rows=r.items.map(i=>`<tr><td>${esc(i.desc)}</td><td class="kind">${KIND[i.kind]}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
@@ -338,6 +341,144 @@ ${cards?`<div class="cards">${cards}</div>`:''}${att.passbook?`<div class="book"
 <footer class="att-foot"><p>影本已加註浮水印，僅供${esc(r.payer)}「${esc(r.reason)}」領據使用，他用無效。<br>請勿轉傳、翻拍或另作他用；目的完成後請銷毀。</p><p class="certify">以上影本與正本相符　受領人簽章<span></span></p></footer>
 </article>`;
 }
+/* 付款方模式：付款方填好支付單位、事由與金額，輸出留好空格的 PDF，交給執行者自己填個資。
+   HTML 預覽與可填寫 PDF 共用同一份內容，兩邊文字不會不一致。 */
+const DOC_TYPES={receipt:'領據',labor:'勞務報酬單'};
+const PAYEE_ROWS=[[['姓名','name',20,'受領人姓名'],['身分證字號','idNo',10,'身分證字號或居留證號']],[['戶籍地址','address',80,'戶籍地址']],[['聯絡電話','phone',20,'聯絡電話'],['電子郵件','email',60,'電子郵件']],[['匯款銀行','bankName',30,'銀行名稱（含代碼）'],['分行','bankBranch',30,'分行']],[['帳號','account',24,'匯款帳號'],['戶名','accountName',30,'戶名']]];
+function payerIssues(r){
+ const err=[],warn=[],c=calc(r);
+ if(!r.payer.trim())err.push('支付單位名稱未填。');
+ if(r.payerTaxId&&!taxIdCheck(r.payerTaxId))warn.push('支付單位統一編號檢查碼不符。');
+ if(!r.reason.trim())err.push('受領事由未填。');
+ if(!dateOK(r.date))err.push('開立日期無效。');
+ if(!r.items.length)err.push('請至少加入一筆金額。');
+ r.items.forEach((i,n)=>{if(!i.desc.trim())err.push(`金額 ${n+1} 缺項目說明。`);if(!/^\d{1,9}$/.test(i.amount)||Number(i.amount)<=0)err.push(`金額 ${n+1} 需大於零。`);});
+ if(r.category!=='none'&&!r.items.some(i=>i.kind==='income'))warn.push('選了所得類別，但沒有「報酬」項目。');
+ if(r.taxMode==='manual'&&!/^\d{1,9}$/.test(r.taxManual))err.push('請填寫手動扣繳稅額，沒有請填 0。');
+ if(r.nhiMode==='manual'&&!/^\d{1,9}$/.test(r.nhiManual))err.push('請填寫手動補充保費，沒有請填 0。');
+ if(c.net<0)err.push('扣除後實領為負數，請檢查手動金額。');
+ return {err,warn};
+}
+function payerDoc(r,o={}){
+ const c=calc(r),cat=CATS[r.category],d=roc(r.date),labor=o.docType==='labor',payer=r.payer.trim(),reason=r.reason.trim(),kind=DOC_TYPES[labor?'labor':'receipt'];
+ const notes=[['所得類別',r.category==='none'?cat.name:`${cat.name}（${cat.code}）`]];
+ if(r.category!=='none')notes.push(['所得人身分',r.residency==='resident'?'境內居住者':'非居住者']);
+ if(c.expense&&c.income)notes.push(['實支費用',`${fmt(c.expense)} 元，不計入所得`]);
+ if(r.note.trim())notes.push(['備註',r.note.trim()]);
+ const foot=['填寫方式：用電腦打開這份 PDF（Mac 預覽程式、Adobe Acrobat Reader、Chrome 或 Edge），點淡藍色格子直接輸入，按 Tab 移到下一格。簽名可用 PDF 程式的「簽名」功能放進簽章欄，或列印後親簽、蓋章。'];
+ if(o.contact?.trim())foot.push(`填好後請回傳給：${o.contact.trim()}`);
+ foot.push(`本文件所載個人資料，僅供${payer}辦理本筆給付、扣繳憑單申報與匯款作業使用；未經受領人同意，不得作其他用途。目的完成後，請依《個人資料保護法》妥善保存或刪除。`);
+ return {c,d,labor,payer,reason,kind,notes,foot,
+  title:labor?'勞務報酬單':'領　據',
+  lead:labor?`${payer}　給付「${reason}」之勞務報酬，明細如下。`:`茲收到　${payer}　給付「${reason}」款項，金額如下，確實無誤。`,
+  calc:[['應領合計',fmt(c.gross)],[`代扣所得稅${c.taxRate?`（${c.taxRate}）`:''}`,c.tax?'−'+fmt(c.tax):'0'],[`代扣二代健保補充保費${c.nhi&&r.nhiMode==='auto'?'（2.11%）':''}`,c.nhi?'−'+fmt(c.nhi):'0']],
+  attNote:`可用 PDF 程式插入影像放進框內，或列印後黏貼影本。影本請加註「僅供${payer}「${reason}」${kind}使用，他用無效」。`};
+}
+function blankHTML(r,o){
+ const x=payerDoc(r,o);
+ const rows=r.items.map(i=>`<tr><td>${esc(i.desc)}</td><td class="kind">${KIND[i.kind]}</td><td class="num">${fmt(i.amount)}</td></tr>`).join('');
+ const pr=PAYEE_ROWS.map(row=>row.length===1?`<th>${row[0][0]}</th><td colspan="3" class="fill"></td>`:row.map(([k])=>`<th>${k}</th><td class="fill"></td>`).join(''));
+ const sign=`<td class="sign" rowspan="${pr.length}"><span>受領人簽名或蓋章</span></td>`;
+ const card=label=>`<figure><figcaption>${label}</figcaption><div class="frame blank">${label}影本</div></figure>`;
+ return `<article class="sheet">
+<header class="head"><h1 class="serif">${x.title}</h1>${r.no?`<p class="no">編號 ${esc(r.no)}</p>`:''}</header>
+<p class="lead">${esc(x.lead)}</p>
+<div class="amount"><span>新臺幣</span><strong class="serif">${upper(x.c.gross)}</strong><em>NT$ ${fmt(x.c.gross)}</em></div>
+<table class="items"><thead><tr><th>項目</th><th class="kind">性質</th><th class="num">金額（元）</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="settle"><dl class="notes">${x.notes.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+<dl class="calc">${x.calc.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
+<div class="net"><dt>實領金額</dt><dd>${fmt(x.c.net)}</dd></div>
+<p class="net-upper serif">新臺幣${upper(x.c.net)}</p></dl></div>
+<p class="to">${x.labor?'給付單位':'此　致'}<br><b>${esc(x.payer)}</b>${r.payerTaxId?`<span>統一編號 ${esc(r.payerTaxId)}</span>`:''}</p>
+<p class="fill-hint"><b>受領人填寫</b>　淡藍色格子可直接點選輸入</p>
+<table class="payee"><colgroup><col style="width:21mm"><col><col style="width:21mm"><col><col style="width:40mm"></colgroup><tbody>${pr.map((row,i)=>`<tr>${row}${i?'':sign}</tr>`).join('')}</tbody></table>
+<p class="date serif">中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日</p>
+<footer class="foot">${x.foot.map(t=>`<p>${esc(t)}</p>`).join('')}</footer>
+</article><article class="sheet att-sheet">
+<header class="att-head"><h2>附件　身分證明文件及匯款帳戶影本</h2><p>${esc(x.payer)}「${esc(x.reason)}」${x.kind}附件</p></header>
+<div class="cards">${card('身分證正面')+card('身分證反面')}</div><div class="book">${card('存摺封面')}</div>
+<footer class="att-foot"><p>${esc(x.attNote)}</p><p class="certify">以上影本與正本相符　受領人簽章<span></span></p></footer>
+</article>`;
+}
+/* HarfBuzz 子集化：只把用到的字放進 PDF（fontkit 內建的子集化會讓部分中文字消失）。 */
+async function hbSubset(wasm,fontBytes,text){
+ const {instance}=await WebAssembly.instantiate(wasm,{}),x=instance.exports,heap=()=>new Uint8Array(x.memory.buffer);
+ const ptr=x.malloc(fontBytes.byteLength);heap().set(fontBytes,ptr);
+ const blob=x.hb_blob_create(ptr,fontBytes.byteLength,2,0,0),face=x.hb_face_create(blob,0);x.hb_blob_destroy(blob);
+ const input=x.hb_subset_input_create_or_fail(),set=x.hb_subset_input_unicode_set(input);
+ for(const ch of new Set(text))x.hb_set_add(set,ch.codePointAt(0));
+ /* 拿掉排版規則表：pdf-lib 套用後會換成異體字形、數字間距錯亂。領據只需要一字一形。 */
+ const drop=x.hb_subset_input_set(input,3);for(const t of ['GSUB','GPOS','GDEF','BASE','vhea','vmtx'])x.hb_set_add(drop,[...t].reduce((n,c)=>n*256+c.charCodeAt(0),0));
+ const sub=x.hb_subset_or_fail(face,input);x.hb_subset_input_destroy(input);
+ try{if(!sub)throw Error('字型處理失敗，請重新整理後再試。');const out=x.hb_face_reference_blob(sub),off=x.hb_blob_get_data(out,0),len=x.hb_blob_get_length(out),res=heap().slice(off,off+len);x.hb_blob_destroy(out);return res;}
+ finally{if(sub)x.hb_face_destroy(sub);x.hb_face_destroy(face);x.free(ptr);}
+}
+/* 可填寫 PDF：版面用內嵌字型畫好，受領人欄位是 AcroForm 文字欄位。
+   L＝pdf-lib、fk＝fontkit、getFont(text) 回傳只含這些字的字型。先空跑一次收集用到的字，再正式繪製。 */
+async function fillablePDF(L,fk,getFont,r,o={}){
+ const x=payerDoc(r,o),W=595.28,H=841.89,M=54,R=W-M,CW=R-M;
+ const C={ink:L.rgb(.08,.08,.08),mute:L.rgb(.4,.4,.38),rule:L.rgb(.3,.3,.28),hair:L.rgb(.78,.78,.74),fill:L.rgb(.93,.95,1),dash:L.rgb(.6,.6,.57)};
+ const used=new Set();let doc=null,font=null,form=null,page=null,y=0;
+ const width=(t,s)=>font?font.widthOfTextAtSize(t,s):[...t].length*s;
+ const text=(t,tx,ty,s=10,{bold=false,color=C.ink,align='left'}={})=>{
+  t=String(t);for(const ch of t)used.add(ch);if(!page||!t)return;
+  const w=width(t,s),px=align==='center'?tx-w/2:align==='right'?tx-w:tx;
+  if(bold)page.pushOperators(L.pushGraphicsState(),L.setTextRenderingMode(L.TextRenderingMode.FillAndOutline),L.setLineWidth(s*.03),L.setStrokingColor(color));
+  page.drawText(t,{x:px,y:H-ty,size:s,font,color});
+  if(bold)page.pushOperators(L.popGraphicsState());
+ };
+ const NO_START='，。、；：！？」』）〕】》〉…';
+ const wrap=(t,s,max)=>{const out=[];let cur='';for(const ch of String(t)){if(ch==='\n'){out.push(cur);cur='';continue;}if(cur&&width(cur+ch,s)>max&&!NO_START.includes(ch)){out.push(cur);cur=ch;}else cur+=ch;}if(cur||!out.length)out.push(cur);return out;};
+ const line=(x1,y1,x2,y2,th=.5,color=C.hair)=>{if(page)page.drawLine({start:{x:x1,y:H-y1},end:{x:x2,y:H-y2},thickness:th,color});};
+ const box=(bx,by,w,h,{border=C.rule,bw=.8,dash}={})=>{if(page)page.drawRectangle({x:bx,y:H-by-h,width:w,height:h,borderColor:border,borderWidth:bw,borderDashArray:dash});};
+ const field=(name,tip,fx,fy,w,h,max)=>{if(!form)return;const f=form.createTextField(name);if(max)f.setMaxLength(max);f.addToPage(page,{x:fx,y:H-fy-h,width:w,height:h,borderWidth:0,backgroundColor:C.fill});f.setFontSize(10);f.acroField.dict.set(L.PDFName.of('TU'),L.PDFHexString.fromText(tip));};
+ const newPage=()=>{if(doc)page=doc.addPage([W,H]);y=M;};
+ const ensure=h=>{if(y+h>H-M)newPage();};
+ const build=()=>{
+  newPage();
+  text(x.title,W/2,M+24,22,{bold:true,align:'center'});
+  if(r.no)text('編號 '+r.no,R,M+22,9,{color:C.mute,align:'right'});
+  y=M+36;line(M,y,R,y,1.2,C.rule);line(M,y+2.8,R,y+2.8,.5,C.rule);y+=28;
+  for(const l of wrap(x.lead,11,CW)){text(l,M,y,11);y+=18;}
+  y+=4;box(M,y,CW,46);text('新臺幣',M+14,y+28,9,{color:C.mute});text(upper(x.c.gross),M+54,y+29,15,{bold:true});text('NT$ '+fmt(x.c.gross),R-14,y+28,11,{align:'right'});y+=46+18;
+  const kx=R-150,ax=R;line(M,y,R,y,.8,C.rule);text('項目',M+6,y+14,8.5,{color:C.mute});text('性質',kx+6,y+14,8.5,{color:C.mute});text('金額（元）',ax-6,y+14,8.5,{color:C.mute,align:'right'});y+=20;line(M,y,R,y);
+  r.items.forEach((i,n)=>{const ls=wrap(i.desc,10,kx-M-16),h=Math.max(22,ls.length*14+8);ensure(h);ls.forEach((l,k)=>text(l,M+6,y+15+k*14,10));text(KIND[i.kind],kx+6,y+15,10);text(fmt(i.amount),ax-6,y+15,10,{align:'right'});y+=h;line(M,y,R,y,n===r.items.length-1?.8:.5,n===r.items.length-1?C.rule:C.hair);});
+  y+=16;ensure(110);
+  const mid=M+CW*.5,top=y;let ly=top;
+  for(const [k,v] of x.notes){text(k,M,ly+11,8.5,{color:C.mute});const ls=wrap(v,9.5,mid-M-78);ls.forEach((l,i)=>text(l,M+64,ly+11+i*14,9.5));ly+=ls.length*14+6;}
+  let ry=top;const cx=mid+20;
+  for(const [k,v] of x.calc){text(k,cx,ry+11,9,{color:C.mute});text(v,R,ry+11,10,{align:'right'});ry+=19;}
+  line(cx,ry+2,R,ry+2,.8,C.rule);ry+=8;text('實領金額',cx,ry+14,10.5,{bold:true});text(fmt(x.c.net),R,ry+14,12.5,{bold:true,align:'right'});ry+=22;
+  text('新臺幣'+upper(x.c.net),R,ry+10,9,{color:C.mute,align:'right'});ry+=16;
+  y=Math.max(ly,ry)+18;ensure(40);
+  text(x.labor?'給付單位':'此　致',M,y+10,10.5);text(x.payer,M+(x.labor?56:48),y+10,12,{bold:true});
+  if(r.payerTaxId)text('統一編號 '+r.payerTaxId,R,y+10,9.5,{color:C.mute,align:'right'});y+=30;
+  const rh=28,sw=112,tw=CW-sw,lab=60,half=tw/2,th=PAYEE_ROWS.length*rh;ensure(th+120);
+  text('受領人填寫',M,y+10,10,{bold:true});text('淡藍色格子可直接點選輸入，按 Tab 換下一格',M+62,y+10,8.5,{color:C.mute});y+=18;
+  box(M,y,CW,th);line(M+tw,y,M+tw,y+th,.5,C.rule);
+  PAYEE_ROWS.forEach((row,i)=>{const ry2=y+i*rh;if(i)line(M,ry2,M+tw,ry2);
+   row.forEach(([label,key,max,tip],j)=>{const cx2=M+j*half,cw=row.length===1?tw:half;if(j)line(cx2,ry2,cx2,ry2+rh);text(label,cx2+7,ry2+18,8.5,{color:C.mute});field('payee.'+key,tip,cx2+lab,ry2+4,cw-lab-5,rh-8,max);});});
+  text('受領人簽名或蓋章',M+tw+sw/2,y+16,8,{color:C.mute,align:'center'});
+  y+=th+28;text(`中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日`,R,y,11,{align:'right'});y+=24;
+  const fl=x.foot.map(t=>wrap(t,8,CW));ensure(fl.flat().length*12+12);line(M,y,R,y);y+=14;
+  fl.forEach(ls=>{ls.forEach(l=>{text(l,M,y,8,{color:C.mute});y+=12;});y+=3;});
+  newPage();
+  text('附件　身分證明文件及匯款帳戶影本',M,y+14,14,{bold:true});y+=34;
+  text(`${x.payer}「${x.reason}」${x.kind}附件`,M,y,9.5,{color:C.mute});y+=16;
+  for(const l of wrap(x.attNote,8.5,CW)){text(l,M,y,8.5,{color:C.mute});y+=13;}y+=10;
+  const cw2=(CW-18)/2,ch2=cw2*54/85.6,frame=(label,fx,fy,w,h)=>{box(fx,fy,w,h,{border:C.dash,bw:.8,dash:[4,3]});text(label,fx+w/2,fy+h/2+4,10,{color:C.mute,align:'center'});};
+  frame('身分證正面',M,y,cw2,ch2);frame('身分證反面',M+cw2+18,y,cw2,ch2);y+=ch2+18;
+  const bw2=cw2*1.3,bh2=bw2/1.45;frame('存摺封面（戶名、帳號頁）',M,y,bw2,bh2);y+=bh2+34;
+  text('以上影本與正本相符　受領人簽章',M,y,10);line(M+156,y+3,M+330,y+3,.6,C.rule);
+ };
+ build();
+ doc=await L.PDFDocument.create();doc.registerFontkit(fk);
+ font=await doc.embedFont(await getFont([...used].join('')),{subset:false});form=doc.getForm();
+ build();
+ form.acroForm.dict.set(L.PDFName.of('NeedAppearances'),L.PDFBool.True);
+ doc.setTitle(`${x.kind}（待受領人填寫）${x.payer} ${x.reason}`,{showInWindowTitleBar:true});doc.setCreator('Dong Tools 個人領據製作');doc.setProducer('Dong Tools');doc.setLanguage('zh-TW');
+ return doc.save();
+}
 function validate(data){
  const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
  const str=(v,max)=>typeof v==='string'&&v.length<=max,digits=v=>str(v,9)&&/^\d{0,9}$/.test(v);
@@ -363,6 +504,17 @@ let data=blank(),expected=null,active='',blocked=false,unsaved=false,errorText='
 /* 證件影像只在記憶體：不寫入 localStorage、不進備份。 */
 let att={idFront:'',idBack:'',passbook:''},attConsent=false,attKey='',printAck=false,sigMsg='',attMsg='';
 const clearAtt=()=>{att={idFront:'',idBack:'',passbook:''};};
+/* 付款方模式設定：只有模式、文件格式與回傳聯絡方式，不含受領人個資；另存一個 key，不進備份。 */
+const PAYER_KEY='dong-tools:receipt:payer:v1';
+let payer={mode:'payee',docType:'receipt',contact:''};
+try{const v=JSON.parse(localStorage.getItem(PAYER_KEY)||'null');if(v&&['payee','payer'].includes(v.mode)&&Object.hasOwn(DOC_TYPES,v.docType)&&typeof v.contact==='string')payer={mode:v.mode,docType:v.docType,contact:v.contact.slice(0,120)};}catch{}
+const savePayer=()=>{try{localStorage.setItem(PAYER_KEY,JSON.stringify(payer));}catch{}};
+const isPayer=()=>payer.mode==='payer';
+function applyMode(){
+ document.body.classList.toggle('payer-mode',isPayer());
+ document.querySelectorAll('[data-payer=mode]').forEach(el=>{el.checked=el.value===payer.mode;});
+ const head=document.querySelector('.cw-preview-head span:last-child');if(head)head.textContent=isPayer()?'PDF 版面示意':'與列印相同';
+}
 function notice(text,id='message'){$(id).textContent=text;$(id).hidden=!text;}
 function load(){
  try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);validate(parsed);data=parsed;}else data=blank();expected=raw;blocked=false;unsaved=false;errorText='';}
@@ -389,7 +541,7 @@ function current(){return data.receipts.find(r=>r.id===active);}
 function editReceipt(fn,render=true){return update(d=>{const r=d.receipts.find(x=>x.id===active);if(r)fn(r);},render);}
 function renderList(){
  const list=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date)||a.payer.localeCompare(b.payer));
- $('list').innerHTML='<h2>我的領據</h2>'+(list.length?list.map(r=>{const c=calc(r),bad=issues(r,data.profile).err.length;return `<button data-action="select" data-id="${r.id}" aria-pressed="${active===r.id}"><span><b>${(d=>`${d.y}/${d.m}/${d.d}`)(roc(r.date))}</b><small>${r.issued?'已開立':bad?'整理中':'可列印'}</small></span><strong>${esc(r.payer||'未填支付單位')}</strong><small>實領 ${money(c.net)}</small></button>`;}).join(''):'<p class="help">還沒有領據。按「新增領據」開始。</p>');
+ $('list').innerHTML='<h2>我的領據</h2>'+(list.length?list.map(r=>{const c=calc(r),bad=(isPayer()?payerIssues(r):issues(r,data.profile)).err.length;return `<button data-action="select" data-id="${r.id}" aria-pressed="${active===r.id}"><span><b>${(d=>`${d.y}/${d.m}/${d.d}`)(roc(r.date))}</b><small>${r.issued?(isPayer()?'已寄出':'已開立'):bad?'整理中':isPayer()?'可輸出':'可列印'}</small></span><strong>${esc(r.payer||'未填支付單位')}</strong><small>實領 ${money(c.net)}</small></button>`;}).join(''):'<p class="help">還沒有領據。按「新增領據」開始。</p>');
 }
 function renderProfileState(){
  const p=data.profile,id=p.idNo.trim()?idCheck(p.idNo):'';
@@ -433,7 +585,15 @@ ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯�
 <div class="summary" id="summary"></div>
 <label style="margin-top:18px">備註（會印在領據上）<textarea data-field="note" maxlength="300" placeholder="選填，例：已含交通費、分期第一期">${esc(r.note)}</textarea></label>
 </fieldset>
-<div class="head minor"><h3><span class="step">4</span> 簽名與附件影本</h3></div>
+${isPayer()?`<div class="head minor"><h3><span class="step">4</span> 輸出給執行者</h3></div>
+<div class="grid">
+<label>文件格式<select data-payer="docType">${Object.entries(DOC_TYPES).map(([k,v])=>`<option value="${k}" ${payer.docType===k?'selected':''}>${v}</option>`).join('')}</select></label>
+<label>填好後回傳給（印在 PDF 上）<input data-payer="contact" value="${esc(payer.contact)}" maxlength="120" placeholder="例：王小姐 02-2345-6789／LINE"></label>
+</div>
+<p class="help">受領人的姓名、證號、地址與匯款帳戶都留成可填寫的格子。執行者用電腦打開 PDF 就能直接輸入；簽名與證件影本用 PDF 程式的簽名、插入圖片功能，或列印後簽名黏貼。</p>
+<div class="printarea"><div class="head"><h3>輸出前檢查</h3></div><div id="checks"></div>
+<div class="actions"><button class="primary" data-action="fillable">下載可填寫 PDF</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已寄出'}</button></div><p class="help">第一次輸出會下載約 5 MB 的中文字型與 PDF 元件，之後會快很多。收到回傳的 PDF 時，請核對金額與事由：PDF 表單無法防止對方修改。</p></div>
+`:`<div class="head minor"><h3><span class="step">4</span> 簽名與附件影本</h3></div>
 <div class="sig"><div class="sig-preview" id="sig-preview">${sigURL?`<img src="${esc(sigURL)}" alt="簽名或印章預覽">`:'列印後親簽'}</div><div><div class="actions"><button class="small" data-action="sig">選擇簽名／印章影像</button>${sigURL?'<button class="small quiet danger" data-action="sig-clear">移除</button>':''}</div><p class="help">手機照片、掃描檔都可以，會自動縮小。影像只在目前頁面使用，不保存。部分單位只收親簽或蓋章正本，使用影像前請先確認。</p></div></div>
 ${sigMsg?`<p class="field-note bad" role="alert">${esc(sigMsg)}</p>`:''}
 <input id="sig-file" type="file" accept="image/*" hidden>
@@ -445,18 +605,18 @@ ${attMsg?`<p class="field-note bad" role="alert">${esc(attMsg)}</p>`:''}
 <input id="att-file" type="file" accept="image/*" hidden>
 <div class="printarea"><div class="head"><h3>開立前檢查</h3></div><ul class="compliance" id="compliance"></ul><div id="checks"></div>
 <div class="actions"><button class="primary" data-action="print">列印／另存 PDF</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已開立'}</button></div><p class="help">在列印視窗選「另存為 PDF」即可輸出電子檔。列印不等於開立，交給付款單位後再標記。${ATT.some(([k])=>att[k])?'<br><b>這次列印含證件影本。</b>PDF 請直接交給付款單位承辦人，不要放公開雲端或傳到群組，寄出後刪除本機副本。':''}</p></div>
-</section>`;
+`}</section>`;
  renderChecks();
 }
 function renderChecks(){
  schedulePreview();const r=current();if(!r||!$('summary'))return;
- const c=calc(r),{err,warn}=issues(r,data.profile);
+ const c=calc(r),{err,warn}=isPayer()?payerIssues(r):issues(r,data.profile);
  $('summary').innerHTML=`<dl><div><dt>應領合計${c.expense&&c.income?`（報酬 ${fmt(c.income)}＋實支 ${fmt(c.expense)}）`:''}</dt><dd>${money(c.gross)}</dd><span class="upper">新臺幣${upper(c.gross)}</span></div>
 <div><dt>代扣所得稅${c.taxRate?`（${c.taxRate}）`:''}</dt><dd>${c.tax?'−':''}${money(c.tax)}</dd><span class="sub">${esc(c.taxNote)}</span></div>
 <div><dt>代扣二代健保補充保費</dt><dd>${c.nhi?'−':''}${money(c.nhi)}</dd><span class="sub">${esc(c.nhiNote)}</span></div>
 <div class="net"><dt>實領金額</dt><dd>${money(c.net)}</dd><span class="upper">新臺幣${upper(c.net)}</span></div></dl>`;
- $('compliance').innerHTML=compliance(r,data.profile,!!sigURL).map(([label,ok,sub])=>`<li class="${ok?'done':''}"><span>${label}${sub?` <small>${sub}</small>`:''}</span></li>`).join('');
- $('checks').innerHTML=err.length||warn.length?`<ul class="issues">${err.map(v=>`<li class="err">${esc(v)}</li>`).join('')}${warn.map(v=>`<li class="warn">提醒：${esc(v)}</li>`).join('')}</ul>`:'<p class="help">欄位齊全。列印前請再核對金額與付款單位資料。</p>';
+ if($('compliance'))$('compliance').innerHTML=compliance(r,data.profile,!!sigURL).map(([label,ok,sub])=>`<li class="${ok?'done':''}"><span>${label}${sub?` <small>${sub}</small>`:''}</span></li>`).join('');
+ $('checks').innerHTML=err.length||warn.length?`<ul class="issues">${err.map(v=>`<li class="err">${esc(v)}</li>`).join('')}${warn.map(v=>`<li class="warn">提醒：${esc(v)}</li>`).join('')}</ul>`:`<p class="help">欄位齊全。${isPayer()?'輸出':'列印'}前請再核對金額與付款單位資料。</p>`;
  const title=$('editor-title');if(title)title.textContent=r.payer||'新的領據';
  document.querySelectorAll('.att-thumb .wm').forEach(el=>{el.textContent=wmText(r);});
 }
@@ -515,6 +675,7 @@ h1,h2,p,dl,dd,figure{margin:0}
 figcaption{font-size:8.5pt;color:#555;margin-bottom:1.5mm}.frame{border:.2mm solid #9a9a9a;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}.frame img{max-width:100%;max-height:100%;object-fit:contain}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:8mm}.cards .frame{height:53mm}
 .book{margin-top:8mm}.book .frame{height:112mm}
+.payee td.fill{background:#eef2ff}.fill-hint{margin:0 0 2mm;font-size:8.5pt;color:#555}.fill-hint b{color:#111;font-size:10pt;margin-right:2mm}.frame.blank{border-style:dashed;color:#888;font-size:9pt}
 .att-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:.2mm solid #bbb;padding-top:3mm;font-size:8pt;line-height:1.65;color:#444}.certify{white-space:nowrap;font-size:9pt;color:#111}.certify span{display:inline-block;width:42mm;height:12mm;border-bottom:.2mm solid #111;margin-left:2mm;vertical-align:bottom}`;
 function newPrint(){if($('receipt-print-frame'))throw Error('請先關閉上一個列印視窗，稍候再試。');const f=document.createElement('iframe');f.id='receipt-print-frame';f.title='領據列印';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.append(f);const doc=f.contentDocument;doc.open();doc.write('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>領據</title></head><body></body></html>');doc.close();const s=doc.createElement('style');s.textContent=PRINT_CSS;doc.head.append(s);return f;}
 async function runPrint(frame){try{const doc=frame.contentDocument;await Promise.all([...doc.images].map(img=>img.decode()));await doc.fonts.ready;await new Promise(r=>setTimeout(r,80));let timer;const cleanup=()=>{clearTimeout(timer);frame.remove();};frame.contentWindow.addEventListener('afterprint',()=>setTimeout(cleanup,800),{once:true});timer=setTimeout(cleanup,600000);frame.contentWindow.focus();frame.contentWindow.print();}catch(e){frame.remove();throw e;}}
@@ -532,6 +693,7 @@ const markCache={};
 async function drawPreview(){
  const r=current();$('preview-pane').hidden=!r;if(!r)return;
  const text=wmText(r),marked={};
+ if(isPayer()){const doc=previewDoc();doc.body.innerHTML=receiptHTML(r,null,'',{},{blank:true,docType:payer.docType,contact:payer.contact});fitPreview();return;}
  for(const [k] of ATT){if(!att[k])continue;const c=markCache[k];if(!c||c.src!==att[k]||c.text!==text)markCache[k]={src:att[k],text,out:await watermark(att[k],text)};marked[k]=markCache[k].out;}
  const doc=previewDoc();doc.body.innerHTML=receiptHTML(r,data.profile,sigURL,marked);
  await Promise.all([...doc.images].map(i=>i.decode().catch(()=>{})));fitPreview();
@@ -544,12 +706,36 @@ async function printReceipt(r){
  const f=newPrint(),doc=f.contentDocument;
  try{doc.body.innerHTML=receiptHTML(r,data.profile,sigURL,marked);doc.title=`領據 ${r.date} ${r.payer}`;await runPrint(f);window.DongCasework?.showNext();}catch(e){f.remove();throw e;}
 }
+/* 可填寫 PDF 元件只在按下輸出時才載入（約 5 MB，之後由瀏覽器快取）。 */
+const VENDOR='/receipt/vendor/';let pdfKit=null;
+const kitError='PDF 元件載入失敗，請確認網路後再試。';
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error(kitError));};document.head.append(s);});}
+/* 字型以 gzip 存放；有些伺服器會自動解壓，所以看檔頭判斷要不要再解。 */
+async function fetchBytes(url){const res=await fetch(url);if(!res.ok)throw Error(kitError);const buf=new Uint8Array(await res.arrayBuffer());return buf[0]===0x1f&&buf[1]===0x8b?new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()):buf;}
+function pdfTools(){
+ return pdfKit??=(async()=>{
+  if(typeof DecompressionStream!=='function'||typeof WebAssembly!=='object')throw Error('這個瀏覽器無法輸出可填寫 PDF，請改用最新版 Chrome、Edge、Safari 或 Firefox。');
+  const [wasm,font]=await Promise.all([fetchBytes(VENDOR+'hb-subset.wasm'),fetchBytes(VENDOR+'NotoSansTC-Regular-cp950.ttf.gz'),window.PDFLib||loadScript(VENDOR+'pdf-lib.min.js'),window.fontkit||loadScript(VENDOR+'fontkit.umd.min.js')]);
+  return {L:window.PDFLib,fk:window.fontkit,getFont:t=>hbSubset(wasm,font,t)};
+ })().catch(e=>{pdfKit=null;throw e;});
+}
+const fileSafe=v=>String(v).trim().replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,40);
+async function exportFillable(r,btn){
+ const {err}=payerIssues(r);if(err.length)throw Error('請先補齊必填欄位：\n'+err.join('\n'));
+ const label=btn.textContent;btn.disabled=true;btn.textContent='產生中⋯';btn.setAttribute('aria-busy','true');
+ try{
+  const {L,fk,getFont}=await pdfTools(),bytes=await fillablePDF(L,fk,getFont,r,{docType:payer.docType,contact:payer.contact});
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=document.createElement('a');
+  a.href=url;a.download=`${DOC_TYPES[payer.docType]}_${fileSafe(r.payer)}_${fileSafe(r.reason)}_待填.pdf`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  notice('已下載可填寫 PDF，用 LINE 或 Email 傳給執行者即可。');window.DongCasework?.showNext();
+ }finally{btn.disabled=false;btn.textContent=label;btn.removeAttribute('aria-busy');}
+}
 function download(text,name){const url=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export').onclick=()=>{try{const raw=validate(data);if((data.profile.idNo||data.profile.account)&&!confirm('備份檔會包含身分證字號與帳號，請存放在安全的位置。\n繼續匯出？'))return;download(raw,`個人領據-備份-${today()}.json`);}catch(e){notice(e.message);}};
 $('import').onclick=()=>$('import-file').click();
 $('import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>LIMIT)throw Error('備份超過 2 MB。');const next=JSON.parse(await f.text());validate(next);const ids=new Set(data.receipts.map(r=>r.id)),add=next.receipts.filter(r=>!ids.has(r.id)),useProfile=!data.profile.name.trim()&&next.profile.name.trim();if(!confirm(`加入 ${add.length} 張新領據？\n${next.receipts.length-add.length} 張已存在，會略過。${useProfile?'\n也會帶入備份中的受領人資料。':''}`))return;if(update(d=>{d.receipts.push(...structuredClone(add));if(useProfile)d.profile=structuredClone(next.profile);})){fillProfile();notice(`已加入 ${add.length} 張領據。`);}}catch(err){notice(err.message||'無法讀取備份檔。');}};
 $('new-receipt').onclick=()=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0],r=newReceipt(last);if(update(d=>d.receipts.push(r),false)){active=r.id;notice('');renderList();renderEditor();$('editor').querySelector('[data-field=payer]')?.focus();}};
-$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
+$('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);localStorage.removeItem(PAYER_KEY);payer={mode:payer.mode,docType:'receipt',contact:''};active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
 $('remember').onchange=e=>{update(d=>{d.profile.rememberSensitive=e.target.checked;},false);};
 document.addEventListener('input',e=>{
  const el=e.target;if(el.disabled)return;
@@ -573,6 +759,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  if(a==='raw'){const raw=localStorage.getItem(KEY);if(raw)download(raw,`個人領據-原始資料-${today()}.json`);else notice('沒有可匯出的原始紀錄。');return;}
  const r=current();if(!r)return;
  if(a==='print'){await printReceipt(r);return;}
+ if(a==='fillable'){await exportFillable(r,b);return;}
  if(a==='sig'){$('sig-file').click();return;}
  if(a==='sig-clear'){sigURL='';sigMsg='';renderEditor();return;}
  if(a==='att'){if(!attConsent)return;attKey=b.dataset.key;$('att-file').click();return;}
@@ -580,7 +767,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
  if(a==='att-rotate'){const k=b.dataset.key;if(att[k]){att[k]=toJPEG(await loadImg(att[k]),90,4000);renderEditor();}return;}
  if(a==='delete'){if(confirm(`刪除「${r.payer||'未填支付單位'}」這張領據？`)&&update(d=>{d.receipts=d.receipts.filter(x=>x.id!==active);},false)){active='';renderList();renderEditor();}return;}
  if(a==='duplicate'){const copy={...structuredClone(r),id:uid(),date:today(),no:'',issued:false};copy.items=copy.items.map(i=>({...i,id:uid()}));if(update(d=>d.receipts.push(copy),false)){active=copy.id;renderList();renderEditor();notice('已複製成新領據，日期改為今天。');}return;}
- if(a==='issued'){if(r.issued||confirm('確認這張領據已簽章並交給付款單位？\n標記後欄位會鎖定。'))editReceipt(x=>{x.issued=!x.issued;});return;}
+ if(a==='issued'){if(r.issued||confirm(isPayer()?'確認這張已寄給執行者？\n標記後欄位會鎖定。':'確認這張領據已簽章並交給付款單位？\n標記後欄位會鎖定。'))editReceipt(x=>{x.issued=!x.issued;});return;}
  if(r.issued)return;
  if(a==='add-item')editReceipt(x=>x.items.push(item(b.dataset.kind)));
  if(a==='delete-item'&&r.items.length>1)editReceipt(x=>{x.items=x.items.filter(i=>i.id!==b.dataset.id);});
@@ -596,11 +783,13 @@ document.addEventListener('change',async e=>{
  const f=el.files[0],k=attKey;el.value='';attKey='';if(!f||!attConsent||!Object.hasOwn(att,k))return;
  try{att[k]=await readImage(f,2000);attMsg='';}catch(err){attMsg=err.message;}renderEditor();
 });
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.payer==='mode'&&el.checked){payer.mode=el.value;savePayer();applyMode();notice('');renderList();renderEditor();}else if(el.dataset.payer==='docType'){payer.docType=Object.hasOwn(DOC_TYPES,el.value)?el.value:'receipt';savePayer();schedulePreview();}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset.payer==='contact'){payer.contact=el.value.slice(0,120);savePayer();schedulePreview();}});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===null)&&e.newValue!==expected){blocked=true;errorText='其他分頁已更新或清除紀錄。請先匯出畫面備份，再重新載入，避免互相覆蓋。';storageMessage();renderEditor();}});
 window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
 load();
 /* 未記住時，證號與帳號不從儲存空間帶入（stored() 已移除）。 */
-fillProfile();storageMessage();
+fillProfile();storageMessage();applyMode();
 active=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id||'';
 renderList();renderEditor();
 // One page-load count, shared with the Dong Tools total. Failure never blocks the tool.

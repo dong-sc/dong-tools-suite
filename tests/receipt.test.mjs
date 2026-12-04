@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import test from "node:test";
 import vm from "node:vm";
 
@@ -22,6 +23,7 @@ const {
   receiptHTML,
   wmText,
   stored,
+  payerIssues,
 } = context;
 
 const receipt = (over = {}) => ({
@@ -215,4 +217,78 @@ test("backups validate and sensitive fields are not stored unless remembered", (
   assert.equal(stored(data).profile.idNo, "A123456789");
   data.receipts[0].items[0].amount = "-5";
   assert.throws(() => validate(data));
+});
+
+test("payer mode only needs payer-side fields and prints blank payee cells", () => {
+  const r = receipt();
+  assert.equal(payerIssues(r).err.length, 0);
+  assert.deepEqual(
+    issues(r, profile({ name: "", idNo: "" })).err.length > 0,
+    true,
+  );
+  assert.match(payerIssues(receipt({ payer: "" })).err.join(), /支付單位/);
+  const out = receiptHTML(
+    r,
+    null,
+    "",
+    {},
+    { blank: true, docType: "labor", contact: "王小姐" },
+  );
+  assert.match(out, /勞務報酬單/);
+  assert.match(out, /給付單位/);
+  assert.equal(out.match(/class="fill"/g).length, 9);
+  assert.match(out, /填好後請回傳給：王小姐/);
+  assert.match(out, /身分證正面影本/);
+  const receiptOut = receiptHTML(
+    r,
+    null,
+    "",
+    {},
+    { blank: true, docType: "receipt" },
+  );
+  assert.match(receiptOut, /茲收到/);
+  assert.doesNotMatch(receiptOut, /回傳給/);
+});
+
+test("fillable PDF has the payer text and nine empty form fields", async () => {
+  // pdf-lib 檢查型別時會用 instanceof，所以整套在同一個 vm realm 裡跑。
+  const vendor = new URL("../public/receipt/vendor/", import.meta.url);
+  const ctx = vm.createContext({
+    Blob,
+    structuredClone,
+    WebAssembly,
+    TextEncoder,
+    TextDecoder,
+  });
+  ctx.self = ctx;
+  vm.runInContext(script.slice(0, script.indexOf("let data=")), ctx);
+  vm.runInContext(readFileSync(new URL("pdf-lib.min.js", vendor), "utf8"), ctx);
+  vm.runInContext(
+    readFileSync(new URL("fontkit.umd.min.js", vendor), "utf8"),
+    ctx,
+  );
+  ctx.wasm = readFileSync(new URL("hb-subset.wasm", vendor));
+  ctx.fontBytes = gunzipSync(
+    readFileSync(new URL("NotoSansTC-Regular-cp950.ttf.gz", vendor)),
+  );
+  ctx.r = receipt({
+    items: [{ id: "i1", desc: "攝影費", kind: "income", amount: "30000" }],
+  });
+  const result = await vm.runInContext(
+    `(async () => {
+      const bytes = await fillablePDF(PDFLib, fontkit, (t) => hbSubset(wasm, new Uint8Array(fontBytes), t), r, { docType: "receipt", contact: "王小姐" });
+      const doc = await PDFLib.PDFDocument.load(bytes);
+      const fields = doc.getForm().getFields();
+      return { size: bytes.length, pages: doc.getPageCount(), names: fields.map((f) => f.getName()).join(","), empty: fields.every((f) => !f.getText()), title: doc.getTitle() };
+    })()`,
+    ctx,
+  );
+  assert.equal(result.pages, 2);
+  assert.equal(
+    result.names,
+    "payee.name,payee.idNo,payee.address,payee.phone,payee.email,payee.bankName,payee.bankBranch,payee.account,payee.accountName",
+  );
+  assert.equal(result.empty, true);
+  assert.match(result.title, /領據（待受領人填寫）某某基金會/);
+  assert.ok(result.size < 200_000, `PDF too large: ${result.size}`);
 });

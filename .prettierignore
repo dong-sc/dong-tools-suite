@@ -3,3 +3,4 @@ node_modules
 public/favicon.ico
 public/og-image.png
 
+public/receipt/vendor/
