@@ -34,7 +34,7 @@ fieldset{padding:0;margin:0;border:0;min-width:0}fieldset:disabled input,fieldse
 summary{cursor:pointer;min-height:30px;padding:3px 0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:11px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px}
-.doc-type{max-width:240px;margin-bottom:12px}
+.doc-type{margin-bottom:18px}.doc-type .help{margin-top:6px}
 .mode{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}.mode-label{font-size:13px;font-weight:600;color:var(--ink)}.payer-mode #profile{display:none}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .workspace{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
@@ -572,9 +572,10 @@ function renderEditor(){
  schedulePreview();const r=current();
  if(!r){$('editor').innerHTML='<section class="panel empty"><p class="eyebrow">從一張領據開始</p><h2>選一張，或新增領據。</h2><p>受領人資料填一次就好，<br>每張領據只要填支付單位、事由與金額。</p></section>';return;}
  const disabled=blocked||r.issued,cat=CATS[r.category];
- $('editor').innerHTML=`<section class="panel editor" aria-labelledby="editor-title"><div class="head"><div><p class="eyebrow">${docKind(r)}</p><h2 id="editor-title">${esc(r.payer||'新的領據')}</h2></div><div class="actions"><button class="quiet small" data-action="duplicate" ${blocked?'disabled':''}>複製成新領據</button><button class="quiet danger small" data-action="delete" ${blocked?'disabled':''}>刪除</button></div></div>
+ $('editor').innerHTML=`<section class="panel editor" aria-labelledby="editor-title"><div class="head"><div><p class="eyebrow">${docKind(r)}</p><h2 id="editor-title">${esc(r.payer||'新的'+docKind(r))}</h2></div><div class="actions"><button class="quiet small" data-action="duplicate" ${blocked?'disabled':''}>複製成新領據</button><button class="quiet danger small" data-action="delete" ${blocked?'disabled':''}>刪除</button></div></div>
 ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯」。</p>':''}
 <fieldset ${disabled?'disabled':''}>
+<div class="doc-type"><span class="local">文件格式</span><div class="radios" role="radiogroup" aria-label="文件格式">${Object.entries(DOC_TYPES).map(([k,v])=>`<label><input type="radio" name="docType" data-payer="docType" value="${k}" ${docType(r)===k?'checked':''}>${v}</label>`).join('')}</div><p class="help">付款單位沒指定就用領據；對方說要「勞報單」時選勞務報酬單。兩種都能自己開，也能交給執行者填。</p></div>
 <div class="head minor"><h3><span class="step">1</span> 支付單位與事由</h3></div>
 <div class="grid">
 <label><span>支付單位名稱 <b>*</b></span><input data-field="payer" value="${esc(r.payer)}" maxlength="120" placeholder="例：財團法人○○基金會"></label>
@@ -599,11 +600,10 @@ ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯�
 <div class="grid" style="gap:10px">${r.taxMode==='manual'?`<label>扣繳稅額<input data-field="taxManual" value="${esc(r.taxManual)}" inputmode="numeric" maxlength="9"></label>`:''}${r.nhiMode==='manual'?`<label>補充保費<input data-field="nhiManual" value="${esc(r.nhiManual)}" inputmode="numeric" maxlength="9"></label>`:''}</div>
 </div>
 <div class="summary" id="summary"></div>
-<label style="margin-top:18px">備註（會印在領據上）<textarea data-field="note" maxlength="300" placeholder="選填，例：已含交通費、分期第一期">${esc(r.note)}</textarea></label>
+<label style="margin-top:18px">備註（會印在文件上）<textarea data-field="note" maxlength="300" placeholder="選填，例：已含交通費、分期第一期">${esc(r.note)}</textarea></label>
 </fieldset>
 ${isPayer()?`<div class="head minor"><h3><span class="step">4</span> 輸出給執行者</h3></div>
 <div class="grid">
-<label>文件格式<select data-payer="docType">${Object.entries(DOC_TYPES).map(([k,v])=>`<option value="${k}" ${docType(r)===k?'selected':''}>${v}</option>`).join('')}</select></label>
 <label>填好後回傳給（印在 PDF 上）<input data-payer="contact" value="${esc(payer.contact)}" maxlength="120" placeholder="例：王小姐 02-2345-6789／LINE"></label>
 </div>
 <p class="help">受領人的姓名、證號、地址與匯款帳戶都留成可填寫的格子。執行者用電腦打開 PDF 就能直接輸入；簽名與證件影本用 PDF 程式的簽名、插入圖片功能，或列印後簽名黏貼。</p>
@@ -620,7 +620,6 @@ ${sigMsg?`<p class="field-note bad" role="alert">${esc(sigMsg)}</p>`:''}
 ${attMsg?`<p class="field-note bad" role="alert">${esc(attMsg)}</p>`:''}
 <input id="att-file" type="file" accept="image/*" hidden>
 <div class="printarea"><div class="head"><h3>開立前檢查</h3></div><ul class="compliance" id="compliance"></ul><div id="checks"></div>
-<label class="doc-type">文件格式<select data-payer="docType">${Object.entries(DOC_TYPES).map(([k,v])=>`<option value="${k}" ${docType(r)===k?'selected':''}>${v}</option>`).join('')}</select></label>
 <div class="actions"><button class="primary" data-action="print">列印／另存 PDF</button><button data-action="issued" ${blocked?'disabled':''}>${r.issued?'恢復編輯':'標記已開立'}</button></div><p class="help">在列印視窗選「另存為 PDF」即可輸出電子檔。列印不等於開立，交給付款單位後再標記。${ATT.some(([k])=>att[k])?'<br><b>這次列印含證件影本。</b>PDF 請直接交給付款單位承辦人，不要放公開雲端或傳到群組，寄出後刪除本機副本。':''}</p></div>
 `}</section>`;
  renderChecks();
@@ -800,7 +799,7 @@ document.addEventListener('change',async e=>{
  const f=el.files[0],k=attKey;el.value='';attKey='';if(!f||!attConsent||!Object.hasOwn(att,k))return;
  try{att[k]=await readImage(f,2000);attMsg='';}catch(err){attMsg=err.message;}renderEditor();
 });
-document.addEventListener('change',e=>{const el=e.target;if(el.dataset.payer==='mode'&&el.checked){payer.mode=el.value;savePayer();applyMode();notice('');renderList();renderEditor();}else if(el.dataset.payer==='docType'){const v=Object.hasOwn(DOC_TYPES,el.value)?el.value:'receipt';editReceipt(r=>{r.docType=v;},false);const eb=document.querySelector('.editor .eyebrow');if(eb)eb.textContent=docKind();document.querySelectorAll('.att-thumb .wm').forEach(el=>{el.textContent=wmText(current(),docKind());});}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset.payer==='mode'&&el.checked){payer.mode=el.value;savePayer();applyMode();notice('');renderList();renderEditor();}else if(el.dataset.payer==='docType'){const v=Object.hasOwn(DOC_TYPES,el.value)?el.value:'receipt';if(editReceipt(r=>{r.docType=v;}))document.querySelector(`[data-payer=docType][value="${v}"]`)?.focus();}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.payer==='contact'){payer.contact=el.value.slice(0,120);savePayer();schedulePreview();}});
 window.addEventListener('storage',e=>{if((e.key===KEY||e.key===null)&&e.newValue!==expected){blocked=true;errorText='其他分頁已更新或清除紀錄。請先匯出畫面備份，再重新載入，避免互相覆蓋。';storageMessage();renderEditor();}});
 window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
