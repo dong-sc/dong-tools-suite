@@ -376,13 +376,22 @@ const unzipStored = (bytes) => {
     const size = view.getUint32(p + 18, true);
     const nameLen = view.getUint16(p + 26, true);
     const extra = view.getUint16(p + 28, true);
-    const name = new TextDecoder().decode(bytes.subarray(p + 30, p + 30 + nameLen));
-    const data = bytes.subarray(p + 30 + nameLen + extra, p + 30 + nameLen + extra + size);
+    const name = new TextDecoder().decode(
+      bytes.subarray(p + 30, p + 30 + nameLen),
+    );
+    const data = bytes.subarray(
+      p + 30 + nameLen + extra,
+      p + 30 + nameLen + extra + size,
+    );
     assert.equal(crc32(data), crc, `CRC of ${name}`);
     out[name] = new TextDecoder().decode(data);
     p += 30 + nameLen + extra + size;
   }
-  assert.equal(view.getUint32(p, true), 0x02014b50, "central directory follows");
+  assert.equal(
+    view.getUint32(p, true),
+    0x02014b50,
+    "central directory follows",
+  );
   return out;
 };
 
@@ -406,7 +415,10 @@ test("Word export is a valid docx with fill cells, declarations and an attachmen
   assert.match(doc, /身分證正面/);
   assert.doesNotMatch(doc, /simple-pdf\.donglinphoto\.com/);
   // 只用各平台都有的字，Pages 打開時不跳遺失字體警告
-  assert.doesNotMatch(doc + files["word/styles.xml"], /MS Gothic|JhengHei|w:sdt/);
+  assert.doesNotMatch(
+    doc + files["word/styles.xml"],
+    /MS Gothic|JhengHei|w:sdt/,
+  );
   const receiptDoc = unzipStored(wordDoc(receipt(), { docType: "receipt" }))[
     "word/document.xml"
   ];
@@ -414,7 +426,13 @@ test("Word export is a valid docx with fill cells, declarations and an attachmen
 });
 
 test("fillable PDF instructions can point to the Fill tool", () => {
-  const withLink = receiptHTML(receipt(), null, "", {}, { blank: true, fillLink: true });
+  const withLink = receiptHTML(
+    receipt(),
+    null,
+    "",
+    {},
+    { blank: true, fillLink: true },
+  );
   assert.match(withLink, /simple-pdf\.donglinphoto\.com/);
   const without = receiptHTML(receipt(), null, "", {}, { blank: true });
   assert.doesNotMatch(without, /simple-pdf\.donglinphoto\.com/);
