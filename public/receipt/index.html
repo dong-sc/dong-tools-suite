@@ -373,6 +373,11 @@ function payerDoc(r,o={}){
   title:labor?'勞務報酬單':'領　據',
   lead:labor?`${payer}　給付「${reason}」之勞務報酬，明細如下。`:`茲收到　${payer}　給付「${reason}」款項，金額如下，確實無誤。`,
   calc:[['應領合計',fmt(c.gross)],[`代扣所得稅${c.taxRate?`（${c.taxRate}）`:''}`,c.tax?'−'+fmt(c.tax):'0'],[`代扣二代健保補充保費${c.nhi&&r.nhiMode==='auto'?'（2.11%）':''}`,c.nhi?'−'+fmt(c.nhi):'0']],
+  /* 受領人聲明：扣繳與補充保費要看受領人身分，付款方產生 PDF 時往往還不知道，留給受領人勾選。 */
+  declare:r.category==='none'?null:{
+   assume:`上方試算以「${r.residency==='resident'?'境內居住者':'非居住者'}」${r.nhiMode==='exempt'?'、免扣補充保費':r.nhiMode==='manual'?'':'、需扣補充保費'}計算。勾選內容與試算不同時，實際扣繳與實領金額以付款單位重新核算為準。`,
+   residency:[['resident','境內居住者（一年內在臺居住滿 183 天）'],['nonresident','非居住者']],
+   nhi:r.nhiMode==='exempt'?'':'符合免扣二代健保補充保費資格（例如在職業工會投保），已附證明文件'},
   attNote:`可用 PDF 程式插入影像放進框內，或列印後黏貼影本。影本請加註「僅供${payer}「${reason}」${kind}使用，他用無效」。`};
 }
 function blankHTML(r,o){
@@ -393,6 +398,7 @@ function blankHTML(r,o){
 <p class="to">${x.labor?'給付單位':'此　致'}<br><b>${esc(x.payer)}</b>${r.payerTaxId?`<span>統一編號 ${esc(r.payerTaxId)}</span>`:''}</p>
 <p class="fill-hint"><b>受領人填寫</b>　淡藍色格子可直接點選輸入</p>
 <table class="payee"><colgroup><col style="width:21mm"><col><col style="width:21mm"><col><col style="width:40mm"></colgroup><tbody>${pr.map((row,i)=>`<tr>${row}${i?'':sign}</tr>`).join('')}</tbody></table>
+${x.declare?`<div class="declare"><p><b>受領人聲明</b>　所得人身分（擇一）：${x.declare.residency.map(([,t])=>`<span class="box round"></span>${esc(t)}`).join('　')}</p>${x.declare.nhi?`<p><span class="box"></span>${esc(x.declare.nhi)}</p>`:''}<p class="assume">${esc(x.declare.assume)}</p></div>`:''}
 <p class="date serif">中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日</p>
 <footer class="foot">${x.foot.map(t=>`<p>${esc(t)}</p>`).join('')}</footer>
 </article><article class="sheet att-sheet">
@@ -433,6 +439,9 @@ async function fillablePDF(L,fk,getFont,r,o={}){
  const line=(x1,y1,x2,y2,th=.5,color=C.hair)=>{if(page)page.drawLine({start:{x:x1,y:H-y1},end:{x:x2,y:H-y2},thickness:th,color});};
  const box=(bx,by,w,h,{border=C.rule,bw=.8,dash}={})=>{if(page)page.drawRectangle({x:bx,y:H-by-h,width:w,height:h,borderColor:border,borderWidth:bw,borderDashArray:dash});};
  const field=(name,tip,fx,fy,w,h,max)=>{if(!form)return;const f=form.createTextField(name);if(max)f.setMaxLength(max);f.addToPage(page,{x:fx,y:H-fy-h,width:w,height:h,borderWidth:0,backgroundColor:C.fill});f.setFontSize(10);f.acroField.dict.set(L.PDFName.of('TU'),L.PDFHexString.fromText(tip));};
+ const groups={},tick=(kind,name,value,tip,bx,by)=>{if(!form)return;const opt={x:bx,y:H-by-10,width:10,height:10,borderWidth:.8,borderColor:C.rule,backgroundColor:C.fill};
+  if(kind==='radio'){const g=groups[name]??=(()=>{const n=form.createRadioGroup(name);n.acroField.dict.set(L.PDFName.of('TU'),L.PDFHexString.fromText(tip));return n;})();g.addOptionToPage(value,page,opt);}
+  else{const c=form.createCheckBox(name);c.addToPage(page,opt);c.acroField.dict.set(L.PDFName.of('TU'),L.PDFHexString.fromText(tip));}};
  const newPage=()=>{if(doc)page=doc.addPage([W,H]);y=M;};
  const ensure=h=>{if(y+h>H-M)newPage();};
  const build=()=>{
@@ -460,7 +469,13 @@ async function fillablePDF(L,fk,getFont,r,o={}){
   PAYEE_ROWS.forEach((row,i)=>{const ry2=y+i*rh;if(i)line(M,ry2,M+tw,ry2);
    row.forEach(([label,key,max,tip],j)=>{const cx2=M+j*half,cw=row.length===1?tw:half;if(j)line(cx2,ry2,cx2,ry2+rh);text(label,cx2+7,ry2+18,8.5,{color:C.mute});field('payee.'+key,tip,cx2+lab,ry2+4,cw-lab-5,rh-8,max);});});
   text('受領人簽名或蓋章',M+tw+sw/2,y+16,8,{color:C.mute,align:'center'});
-  y+=th+28;text(`中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日`,R,y,11,{align:'right'});y+=24;
+  y+=th+16;
+  if(x.declare){const dl=wrap(x.declare.assume,8,CW);ensure(46+(x.declare.nhi?18:0)+dl.length*12);
+   text('受領人聲明',M,y+10,9.5,{bold:true});text('所得人身分（擇一）：',M+60,y+10,9);let rx=M+60+width('所得人身分（擇一）：',9)+4;
+   x.declare.residency.forEach(([v,t])=>{tick('radio','payee.residency',v,'所得人身分',rx,y+1);text(t,rx+14,y+10,9);rx+=14+width(t,9)+14;});y+=18;
+   if(x.declare.nhi){tick('check','payee.nhiExempt','','免扣補充保費聲明',M+60,y+1);text(x.declare.nhi,M+74,y+10,9);y+=18;}
+   dl.forEach(l=>{text(l,M,y+9,8,{color:C.mute});y+=12;});y+=4;}
+  y+=12;text(`中華民國　${x.d.y}　年　${x.d.m}　月　${x.d.d}　日`,R,y,11,{align:'right'});y+=24;
   const fl=x.foot.map(t=>wrap(t,8,CW));ensure(fl.flat().length*12+12);line(M,y,R,y);y+=14;
   fl.forEach(ls=>{ls.forEach(l=>{text(l,M,y,8,{color:C.mute});y+=12;});y+=3;});
   newPage();
@@ -677,7 +692,7 @@ h1,h2,p,dl,dd,figure{margin:0}
 figcaption{font-size:8.5pt;color:#555;margin-bottom:1.5mm}.frame{border:.2mm solid #9a9a9a;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}.frame img{max-width:100%;max-height:100%;object-fit:contain}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:8mm}.cards .frame{height:53mm}
 .book{margin-top:8mm}.book .frame{height:112mm}
-.payee td.fill{background:#eef2ff}.fill-hint{margin:0 0 2mm;font-size:8.5pt;color:#555}.fill-hint b{color:#111;font-size:10pt;margin-right:2mm}.frame.blank{border-style:dashed;color:#888;font-size:9pt}
+.payee td.fill{background:#eef2ff}.fill-hint{margin:0 0 2mm;font-size:8.5pt;color:#555}.fill-hint b{color:#111;font-size:10pt;margin-right:2mm}.frame.blank{border-style:dashed;color:#888;font-size:9pt}.declare{margin-top:3.5mm;font-size:9pt;line-height:1.9}.declare b{font-size:9.5pt;margin-right:1mm}.declare .box{display:inline-block;width:3.2mm;height:3.2mm;border:.25mm solid #333;background:#eef2ff;vertical-align:-.4mm;margin:0 1.5mm 0 1mm}.declare .round{border-radius:50%}.declare .assume{font-size:8pt;color:#555;line-height:1.5}
 .att-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:.2mm solid #bbb;padding-top:3mm;font-size:8pt;line-height:1.65;color:#444}.certify{white-space:nowrap;font-size:9pt;color:#111}.certify span{display:inline-block;width:42mm;height:12mm;border-bottom:.2mm solid #111;margin-left:2mm;vertical-align:bottom}`;
 function newPrint(){if($('receipt-print-frame'))throw Error('請先關閉上一個列印視窗，稍候再試。');const f=document.createElement('iframe');f.id='receipt-print-frame';f.title='領據列印';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.append(f);const doc=f.contentDocument;doc.open();doc.write('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>領據</title></head><body></body></html>');doc.close();const s=doc.createElement('style');s.textContent=PRINT_CSS;doc.head.append(s);return f;}
 async function runPrint(frame){try{const doc=frame.contentDocument;await Promise.all([...doc.images].map(img=>img.decode()));await doc.fonts.ready;await new Promise(r=>setTimeout(r,80));let timer;const cleanup=()=>{clearTimeout(timer);frame.remove();};frame.contentWindow.addEventListener('afterprint',()=>setTimeout(cleanup,800),{once:true});timer=setTimeout(cleanup,600000);frame.contentWindow.focus();frame.contentWindow.print();}catch(e){frame.remove();throw e;}}
