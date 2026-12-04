@@ -116,7 +116,11 @@ export function CaseworkSection() {
                     </span>
                   )}
                   <span className="casework-out">
-                    <span>產出：{series.output}</span>
+                    {/* 「產出」獨立一行：每張卡片的底部都是兩行，同一列的虛線才會對齊。 */}
+                    <span className="casework-out-text">
+                      <small>產出</small>
+                      <span>{series.output}</span>
+                    </span>
                     <ArrowUpRight aria-hidden="true" strokeWidth={1.6} />
                   </span>
                   <span className="sr-only">

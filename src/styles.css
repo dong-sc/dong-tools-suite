@@ -368,6 +368,8 @@
   font-weight: 500;
 }
 .casework-when {
+  /* 撐滿剩下的高度：同一列卡片的「擇一」標籤與虛線會對齊在底部。 */
+  flex: 1 0 auto;
   margin-top: 12px;
   color: #4a514c;
   font-size: 13px;
@@ -386,11 +388,22 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
+  margin-top: 16px;
   padding-top: 14px;
   border-top: 1px dashed color-mix(in srgb, var(--tool-ink) 40%, transparent);
   color: #4a514c;
   font-size: 12px;
+}
+.casework-out-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.5;
+}
+.casework-out-text small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
 }
 .casework-out svg {
   width: 18px;
