@@ -26,12 +26,13 @@ try {
   );
 
   // Casework series bar shared by every tool in the series (same source: tools.ts).
-  const { tools, casework } = await server.ssrLoadModule("/src/data/tools.ts");
+  const { tools, casework, author } =
+    await server.ssrLoadModule("/src/data/tools.ts");
   const dir = new URL("../dist/casework/", import.meta.url);
   await mkdir(dir, { recursive: true });
   await writeFile(
     new URL("series.js", dir),
-    await renderSeriesScript(buildCaseworkData(tools, casework)),
+    await renderSeriesScript(buildCaseworkData(tools, casework, author)),
   );
 } finally {
   await server.close();

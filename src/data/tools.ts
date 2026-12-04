@@ -27,6 +27,17 @@ export const casework = {
   ] satisfies { id: CaseworkStage; label: string }[],
 };
 
+/** 作者的攝影服務：各工具裡的 Dong Lin Photo 區塊都從這裡取文字與連結（不放進輸出的文件）。 */
+export const author = {
+  name: "Dong Lin Photo",
+  home: "https://donglinphoto.com",
+  works: "https://donglinphoto.com/works",
+  booking: "https://donglinphoto.com/booking",
+  services: "活動、舞台與記者會",
+  title: "做這些工具的人，平常在拍照。",
+  body: "主要拍活動、舞台與記者會現場。報價、請款這些事重複久了，就順手寫成工具，把麻煩處理掉，剩下的時間拿去把照片拍好。",
+};
+
 export type Tool = {
   id: string;
   name: string;
