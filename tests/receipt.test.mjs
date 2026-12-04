@@ -219,6 +219,19 @@ test("backups validate and sensitive fields are not stored unless remembered", (
   assert.throws(() => validate(data));
 });
 
+test("each receipt keeps its own document type; older backups default to 領據", () => {
+  const wrap = (receipts) => ({
+    format: "dong-tools-receipt-html",
+    version: 1,
+    revision: "t",
+    profile: profile(),
+    receipts,
+  });
+  validate(wrap([receipt(), receipt({ id: "r2", docType: "labor" })]));
+  assert.throws(() => validate(wrap([receipt({ docType: "invoice" })])));
+  assert.equal(context.newReceipt().docType, "receipt");
+});
+
 test("payer mode only needs payer-side fields and prints blank payee cells", () => {
   const r = receipt();
   assert.equal(payerIssues(r).err.length, 0);
