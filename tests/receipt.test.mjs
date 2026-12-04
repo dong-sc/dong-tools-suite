@@ -238,6 +238,22 @@ test("payer mode only needs payer-side fields and prints blank payee cells", () 
   assert.match(out, /給付單位/);
   assert.equal(out.match(/class="fill"/g).length, 9);
   assert.match(out, /填好後請回傳給：王小姐/);
+  assert.match(out, /受領人聲明/);
+  assert.equal(out.match(/class="box round"/g).length, 2);
+  assert.match(out, /免扣二代健保補充保費資格/);
+  assert.match(out, /上方試算以「境內居住者」、需扣補充保費計算/);
+  const exempt = receiptHTML(
+    receipt({ nhiMode: "exempt" }),
+    null,
+    "",
+    {},
+    { blank: true },
+  );
+  assert.doesNotMatch(exempt, /免扣二代健保補充保費資格/);
+  assert.doesNotMatch(
+    receiptHTML(receipt({ category: "none" }), null, "", {}, { blank: true }),
+    /受領人聲明/,
+  );
   assert.match(out, /身分證正面影本/);
   const receiptOut = receiptHTML(
     r,
@@ -250,7 +266,7 @@ test("payer mode only needs payer-side fields and prints blank payee cells", () 
   assert.doesNotMatch(receiptOut, /回傳給/);
 });
 
-test("fillable PDF has the payer text and nine empty form fields", async () => {
+test("fillable PDF has nine empty text fields and the declaration boxes", async () => {
   // pdf-lib 檢查型別時會用 instanceof，所以整套在同一個 vm realm 裡跑。
   const vendor = new URL("../public/receipt/vendor/", import.meta.url);
   const ctx = vm.createContext({
@@ -259,6 +275,7 @@ test("fillable PDF has the payer text and nine empty form fields", async () => {
     WebAssembly,
     TextEncoder,
     TextDecoder,
+    setTimeout,
   });
   ctx.self = ctx;
   vm.runInContext(script.slice(0, script.indexOf("let data=")), ctx);
@@ -279,7 +296,10 @@ test("fillable PDF has the payer text and nine empty form fields", async () => {
       const bytes = await fillablePDF(PDFLib, fontkit, (t) => hbSubset(wasm, new Uint8Array(fontBytes), t), r, { docType: "receipt", contact: "王小姐" });
       const doc = await PDFLib.PDFDocument.load(bytes);
       const fields = doc.getForm().getFields();
-      return { size: bytes.length, pages: doc.getPageCount(), names: fields.map((f) => f.getName()).join(","), empty: fields.every((f) => !f.getText()), title: doc.getTitle() };
+      const texts = fields.filter((f) => f instanceof PDFLib.PDFTextField);
+      const radio = doc.getForm().getRadioGroup("payee.residency");
+      const check = doc.getForm().getCheckBox("payee.nhiExempt");
+      return { size: bytes.length, pages: doc.getPageCount(), names: texts.map((f) => f.getName()).join(","), all: fields.length, empty: texts.every((f) => !f.getText()), options: radio.getOptions().join(","), picked: radio.getSelected() ?? "", checked: check.isChecked(), title: doc.getTitle() };
     })()`,
     ctx,
   );
@@ -289,6 +309,10 @@ test("fillable PDF has the payer text and nine empty form fields", async () => {
     "payee.name,payee.idNo,payee.address,payee.phone,payee.email,payee.bankName,payee.bankBranch,payee.account,payee.accountName",
   );
   assert.equal(result.empty, true);
+  assert.equal(result.all, 11);
+  assert.equal(result.options, "resident,nonresident");
+  assert.equal(result.picked, "");
+  assert.equal(result.checked, false);
   assert.match(result.title, /領據（待受領人填寫）某某基金會/);
   assert.ok(result.size < 200_000, `PDF too large: ${result.size}`);
 });
