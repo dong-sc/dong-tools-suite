@@ -10,7 +10,7 @@ const caseworkTools = tools
 const pad = (n: number) => String(n).padStart(2, "0");
 const stepOf = (id: string) => tools.find((t) => t.id === id)?.series?.step;
 
-// 同一步之後有兩個以上的下一步時，彼此是「擇一」關係（例如 04 領據、05 勞報單）。
+// 同一步之後有兩個以上的下一步時，彼此是「擇一」關係（例如 04 自己做領據／勞報單、05 填付款單位給的 PDF）。
 function alternativesOf(id: string) {
   const alternatives = new Set<number>();
   for (const tool of caseworkTools) {
