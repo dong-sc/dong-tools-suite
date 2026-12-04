@@ -292,3 +292,14 @@ test("fillable PDF has the payer text and nine empty form fields", async () => {
   assert.match(result.title, /領據（待受領人填寫）某某基金會/);
   assert.ok(result.size < 200_000, `PDF too large: ${result.size}`);
 });
+
+test("payee print can switch to 勞務報酬單 wording", () => {
+  const out = receiptHTML(receipt(), profile(), "", {}, { docType: "labor" });
+  assert.match(out, /<h1 class="serif">勞務報酬單<\/h1>/);
+  assert.match(out, /給付「年會活動攝影」之勞務報酬/);
+  assert.match(out, /給付單位<br>/);
+  assert.match(out, /本勞務報酬單所載個人資料/);
+  assert.doesNotMatch(out, /茲收到/);
+  assert.match(receiptHTML(receipt(), profile(), ""), /茲收到/);
+  assert.match(wmText(receipt(), "勞務報酬單"), /」勞務報酬單使用/);
+});
