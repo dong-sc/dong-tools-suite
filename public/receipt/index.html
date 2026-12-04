@@ -342,7 +342,7 @@ function attachHTML(r,p,att,kind='領據'){
  return `<article class="sheet att-sheet">
 <header class="att-head"><h2>附件　身分證明文件及匯款帳戶影本</h2><p>受領人 ${esc(p.name)}　·　${kind}日期 ${d.y}.${d.m}.${d.d}</p></header>
 ${cards?`<div class="cards">${cards}</div>`:''}${att.passbook?`<div class="book">${fig('passbook','存摺封面')}</div>`:''}
-<footer class="att-foot"><p>影本已加註浮水印，僅供${esc(r.payer)}「${esc(r.reason)}」${kind}使用，他用無效。<br>請勿轉傳、翻拍或另作他用；目的完成後請銷毀。</p><p class="certify">以上影本與正本相符　受領人簽章<span></span></p></footer>
+<footer class="att-foot"><p>影本已加註浮水印，僅供${esc(r.payer)}「${esc(r.reason)}」${kind}使用，他用無效。<br>請勿轉傳、翻拍或另作他用；目的完成後請銷毀。</p></footer>
 </article>`;
 }
 /* 付款方模式：付款方填好支付單位、事由與金額，輸出留好空格的 PDF，交給執行者自己填個資。
@@ -408,7 +408,7 @@ ${x.declare?`<div class="declare"><p><b>受領人聲明</b>　所得人身分（
 </article><article class="sheet att-sheet">
 <header class="att-head"><h2>附件　身分證明文件及匯款帳戶影本</h2><p>${esc(x.payer)}「${esc(x.reason)}」${x.kind}附件</p></header>
 <div class="cards">${card('身分證正面')+card('身分證反面')}</div><div class="book">${card('存摺封面')}</div>
-<footer class="att-foot"><p>${esc(x.attNote)}</p><p class="certify">以上影本與正本相符　受領人簽章<span></span></p></footer>
+<footer class="att-foot"><p>${esc(x.attNote)}</p></footer>
 </article>`;
 }
 /* HarfBuzz 子集化：只把用到的字放進 PDF（fontkit 內建的子集化會讓部分中文字消失）。 */
@@ -489,7 +489,6 @@ async function fillablePDF(L,fk,getFont,r,o={}){
   const cw2=(CW-18)/2,ch2=cw2*54/85.6,frame=(label,fx,fy,w,h)=>{box(fx,fy,w,h,{border:C.dash,bw:.8,dash:[4,3]});text(label,fx+w/2,fy+h/2+4,10,{color:C.mute,align:'center'});};
   frame('身分證正面',M,y,cw2,ch2);frame('身分證反面',M+cw2+18,y,cw2,ch2);y+=ch2+18;
   const bw2=cw2*1.3,bh2=bw2/1.45;frame('存摺封面（戶名、帳號頁）',M,y,bw2,bh2);y+=bh2+34;
-  text('以上影本與正本相符　受領人簽章',M,y,10);line(M+156,y+3,M+330,y+3,.6,C.rule);
  };
  build();
  doc=await L.PDFDocument.create();doc.registerFontkit(fk);
@@ -560,9 +559,11 @@ function wordDoc(r,o={}){
   if(p.account.trim())prows.push([['匯款銀行',`${p.bankName} ${p.bankBranch}`.trim()]],[['帳號',p.account],['戶名',p.accountName.trim()||p.name]]);
  }
  const val=v=>p?cp(v,{},{sz:20}):'',sh=p?undefined:FILL;
- body.push(table(pc,prows.map((rw,i)=>{const sign=cell(SW,i?'':cp('受領人簽名或蓋章',{align:'center'},{sz:16,color:MUTE})+(imgs.sig?para(pic(imgs.sig,SW-300,1400),{align:'center',after:0}):''),{vmerge:i?'cont':'start',valign:'top'});
+ /* 簽名在簽章欄裡垂直置中：Word 儲存格只能整格對齊，所以用段前距把簽名推到標籤下方空間的中間。 */
+ const RH=p?440:520,LBL=240,room=prows.length*RH-LBL-120,sigH=imgs.sig?Math.min(1400,room,Math.round((SW-300)*imgs.sig.h/imgs.sig.w)):0,sigBefore=Math.max(0,Math.round((room-sigH)/2)-120);
+ body.push(table(pc,prows.map((rw,i)=>{const sign=cell(SW,i?'':cp('受領人簽名或蓋章',{align:'center'},{sz:16,color:MUTE})+(imgs.sig?para(pic(imgs.sig,SW-300,sigH),{align:'center',before:sigBefore,after:0}):''),{vmerge:i?'cont':'start',valign:'top'});
   const cs=rw.length===1?[cell(LB,cp(rw[0][0],{},{sz:17,color:MUTE})),cell(TW-LB,val(rw[0][1]),{span:3,shade:sh})]:rw.flatMap(([k,v],j)=>[cell(LB,cp(k,{},{sz:17,color:MUTE})),cell(j?pc[3]:HV,val(v),{shade:sh})]);
-  return row([...cs,sign],p?440:520);})));
+  return row([...cs,sign],RH);})));
  if(x.declare&&!p){
   body.push(para(run('受領人聲明　',{b:true,sz:19})+run('所得人身分（擇一）：',{sz:18})+x.declare.residency.map(([,t])=>tick()+run(' '+t+'　',{sz:18})).join(''),{before:200,after:60}));
   if(x.declare.nhi)body.push(para(run('　　　　　　',{sz:18})+tick()+run(' '+x.declare.nhi,{sz:18}),{after:60}));
@@ -582,7 +583,6 @@ function wordDoc(r,o={}){
    if(imgs.idFront||imgs.idBack)body.push(table([fw,300,fw],[row([lab(fw,imgs.idFront?'身分證正面':''),cell(300,'',{borders:B([])}),lab(fw,imgs.idBack?'身分證反面':'')],360),row([ph(fw,'idFront',Math.round(fw*54/85.6)),cell(300,'',{borders:B([])}),ph(fw,'idBack',Math.round(fw*54/85.6))])],{borders:false}),P('',{after:200}));
    if(imgs.passbook){const bw=Math.round(fw*1.3);body.push(table([bw],[row([lab(bw,'存摺封面')],360),row([ph(bw,'passbook',Math.round(bw*1.1))])],{borders:false}));}
    body.push(P(`影本已加註浮水印，僅供${x.payer}「${x.reason}」${x.kind}使用，他用無效。請勿轉傳、翻拍或另作他用；目的完成後請銷毀。`,{before:300,after:120,border:true},{sz:16,color:MUTE}));
-   body.push(P('以上影本與正本相符　受領人簽章：＿＿＿＿＿＿＿＿＿＿',{before:200},{sz:20}));
   }
  }else{
  body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
@@ -596,7 +596,6 @@ function wordDoc(r,o={}){
  body.push(P('',{after:200}));
  const bw=Math.round(fw*1.3);
  body.push(table([bw],[row([label(bw,'存摺封面（戶名、帳號頁）')],360),row([frame(bw)],Math.round(bw/1.45))],{borders:false}));
- body.push(P('以上影本與正本相符　受領人簽章：＿＿＿＿＿＿＿＿＿＿',{before:400},{sz:20}));
  }
  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="${PW}" w:h="${PH}"/><w:pgMar w:top="${MG}" w:right="${MG}" w:bottom="${MG}" w:left="${MG}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -807,7 +806,7 @@ figcaption{font-size:8.5pt;color:#555;margin-bottom:1.5mm}.frame{border:.2mm sol
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:8mm}.cards .frame{height:53mm}
 .book{margin-top:8mm}.book .frame{height:112mm}
 .payee td.fill{background:#eef2ff}.fill-hint{margin:0 0 2mm;font-size:8.5pt;color:#555}.fill-hint b{color:#111;font-size:10pt;margin-right:2mm}.frame.blank{border-style:dashed;color:#888;font-size:9pt}.declare{margin-top:3.5mm;font-size:9pt;line-height:1.9}.declare b{font-size:9.5pt;margin-right:1mm}.declare .box{display:inline-block;width:3.2mm;height:3.2mm;border:.25mm solid #333;background:#eef2ff;vertical-align:-.4mm;margin:0 1.5mm 0 1mm}.declare .round{border-radius:50%}.declare .assume{font-size:8pt;color:#555;line-height:1.5}
-.att-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:.2mm solid #bbb;padding-top:3mm;font-size:8pt;line-height:1.65;color:#444}.certify{white-space:nowrap;font-size:9pt;color:#111}.certify span{display:inline-block;width:42mm;height:12mm;border-bottom:.2mm solid #111;margin-left:2mm;vertical-align:bottom}`;
+.att-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-top:.2mm solid #bbb;padding-top:3mm;font-size:8pt;line-height:1.65;color:#444}`;
 function newPrint(){if($('receipt-print-frame'))throw Error('請先關閉上一個列印視窗，稍候再試。');const f=document.createElement('iframe');f.id='receipt-print-frame';f.title='領據列印';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';document.body.append(f);const doc=f.contentDocument;doc.open();doc.write('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>領據</title></head><body></body></html>');doc.close();const s=doc.createElement('style');s.textContent=PRINT_CSS;doc.head.append(s);return f;}
 /* 另存 PDF 的預設檔名取自分頁標題，所以列印期間把頁面標題換成文件檔名，結束後還原。 */
 async function runPrint(frame){const top=document.title;try{const doc=frame.contentDocument;await Promise.all([...doc.images].map(img=>img.decode()));await doc.fonts.ready;await new Promise(r=>setTimeout(r,80));let timer;const cleanup=()=>{clearTimeout(timer);frame.remove();document.title=top;};frame.contentWindow.addEventListener('afterprint',()=>setTimeout(cleanup,800),{once:true});timer=setTimeout(cleanup,600000);if(doc.title)document.title=doc.title;frame.contentWindow.focus();frame.contentWindow.print();}catch(e){frame.remove();document.title=top;throw e;}}
