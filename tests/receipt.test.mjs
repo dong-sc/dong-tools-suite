@@ -230,6 +230,8 @@ test("each receipt keeps its own document type; older backups default to 領據"
   validate(wrap([receipt(), receipt({ id: "r2", docType: "labor" })]));
   assert.throws(() => validate(wrap([receipt({ docType: "invoice" })])));
   assert.equal(context.newReceipt().docType, "receipt");
+  assert.equal(context.newReceipt(null, "labor").docType, "labor");
+  assert.equal(context.newReceipt(null, "bogus").docType, "receipt");
 });
 
 test("payer mode only needs payer-side fields and prints blank payee cells", () => {

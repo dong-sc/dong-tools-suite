@@ -167,10 +167,10 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 <li><b>替別人填寫時，你就是蒐集個資的一方。</b>承辦人替講者或合作者代填，須先取得本人同意並告知用途，用完即刪。共用電腦不要勾選「記住」，離開前按頁尾「清除此工具的本機紀錄」並關閉分頁。</li>
 </ul></details><details><summary>免責聲明與資料處理說明</summary><p>本工具只協助整理領據格式，並依 115 年度（2026）公告門檻試算扣繳稅額與二代健保補充保費，不構成法律、稅務或會計意見。所得類別、扣繳與補充保費金額，以扣繳義務人（付款單位）及主管機關認定為準。</p><p>使用者應自行確認輸入內容正確，並確保有權使用所輸入及上傳的個人資料。文件列印、另存、傳送或交付後，保管責任由使用者自負；因此發生的個資外洩、冒用或其他損害，在法律允許的範圍內，Dong Tools 不負賠償責任。</p><p>領據文字存在目前瀏覽器的本機儲存空間，不跨裝置同步，請定期匯出備份。身分證字號與銀行帳號預設不寫入儲存空間，勾選「記住」後才會保存在這個瀏覽器。頁面開啟時會向第三方計數服務 Abacus 送出一次瀏覽計數，不含任何表單內容。</p></details></section>
 <section class="panel mode" aria-labelledby="mode-label"><span class="mode-label" id="mode-label">誰來填受領人資料？</span><div class="radios" role="radiogroup" aria-labelledby="mode-label"><label><input type="radio" name="mode" value="payee" data-payer="mode">我是領款人，自己開</label><label><input type="radio" name="mode" value="payer" data-payer="mode">我是付款方，做好交給執行者填</label></div></section>
-<section class="toolbar panel" aria-label="建立及備份"><button id="new-receipt">＋ 新增領據</button><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
+<section class="toolbar panel" aria-label="建立及備份"><div class="actions"><button id="new-receipt" data-type="receipt">＋ 新增領據</button><button id="new-labor" data-type="labor">＋ 新增勞務報酬單</button></div><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
 <div id="storage-note" class="note" role="alert" hidden></div><p id="message" class="note" role="status" hidden></p>
-<div class="workspace" id="workspace"><aside class="panel list" id="list" aria-label="領據清單"></aside><main class="main">
-<details class="panel profile" id="profile" open><summary><div><p class="eyebrow">每張領據共用</p><h2>受領人資料</h2></div><span id="profile-state"></span></summary><div class="profile-body"><fieldset id="profile-fields">
+<div class="workspace" id="workspace"><aside class="panel list" id="list" aria-label="文件清單"></aside><main class="main">
+<details class="panel profile" id="profile" open><summary><div><p class="eyebrow">每張文件共用</p><h2>受領人資料</h2></div><span id="profile-state"></span></summary><div class="profile-body"><fieldset id="profile-fields">
 <div class="grid">
 <label><span>姓名 <b>*</b></span><input data-profile="name" autocomplete="name" maxlength="60" placeholder="與身分證件相同"></label>
 <label><span>身分證字號／居留證號 <b>*</b></span><input data-profile="idNo" autocomplete="off" maxlength="20" spellcheck="false" placeholder="例：A123456789"><span class="field-note" id="id-note"></span></label>
@@ -513,7 +513,7 @@ function validate(data){
 const blankProfile=()=>({name:'',idNo:'',address:'',phone:'',email:'',bankName:'',bankBranch:'',account:'',accountName:'',rememberSensitive:false});
 const blank=()=>({format:FORMAT,version:1,revision:uid(),profile:blankProfile(),receipts:[]});
 const item=(kind='income')=>({id:uid(),desc:'',kind,amount:''});
-function newReceipt(last){return {id:uid(),no:'',date:today(),payer:'',payerTaxId:'',reason:'',category:last?.category||'9A',residency:last?.residency||'resident',items:[item()],taxMode:'auto',taxManual:'',nhiMode:'auto',nhiManual:'',note:'',issued:false,docType:'receipt'};}
+function newReceipt(last,type='receipt'){return {id:uid(),no:'',date:today(),payer:'',payerTaxId:'',reason:'',category:last?.category||'9A',residency:last?.residency||'resident',items:[item()],taxMode:'auto',taxManual:'',nhiMode:'auto',nhiManual:'',note:'',issued:false,docType:Object.hasOwn(DOC_TYPES,type)?type:'receipt'};}
 function stored(d){const copy=structuredClone(d);if(!copy.profile.rememberSensitive){copy.profile.idNo='';copy.profile.account='';}return copy;}
 
 let data=blank(),expected=null,active='',blocked=false,unsaved=false,errorText='',sigURL='';
@@ -541,7 +541,7 @@ function save(){
  catch{unsaved=true;errorText='目前修改只留在畫面，未能寫入瀏覽器。離開前請立即匯出備份。';return false;}
 }
 function storageMessage(){
- $('new-receipt').disabled=blocked;$('import').disabled=blocked;$('profile-fields').disabled=blocked;
+ $('new-receipt').disabled=blocked;$('new-labor').disabled=blocked;$('import').disabled=blocked;$('profile-fields').disabled=blocked;
  $('storage-note').hidden=!errorText;
  $('storage-note').innerHTML=errorText?`<p>${esc(errorText)}</p><div class="actions" style="margin-top:8px"><button data-action="reload">重新載入本機紀錄</button>${blocked&&!expected?'<button data-action="raw">保留原始資料檔</button>':''}</div>`:'';
  $('save-status').textContent=errorText?'請留意儲存提示':location.protocol==='file:'?'本機檔案模式，請定期匯出備份':'領據紀錄已保存在這個瀏覽器';
@@ -557,7 +557,7 @@ function current(){return data.receipts.find(r=>r.id===active);}
 function editReceipt(fn,render=true){return update(d=>{const r=d.receipts.find(x=>x.id===active);if(r)fn(r);},render);}
 function renderList(){
  const list=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date)||a.payer.localeCompare(b.payer));
- $('list').innerHTML='<h2>我的領據</h2>'+(list.length?list.map(r=>{const c=calc(r),bad=(isPayer()?payerIssues(r):issues(r,data.profile)).err.length;return `<button data-action="select" data-id="${r.id}" aria-pressed="${active===r.id}"><span><b>${(d=>`${d.y}/${d.m}/${d.d}`)(roc(r.date))}</b><small>${r.issued?(isPayer()?'已寄出':'已開立'):bad?'整理中':isPayer()?'可輸出':'可列印'}</small></span><strong>${esc(r.payer||'未填支付單位')}</strong><small>實領 ${money(c.net)}</small></button>`;}).join(''):'<p class="help">還沒有領據。按「新增領據」開始。</p>');
+ $('list').innerHTML='<h2>我的文件</h2>'+(list.length?list.map(r=>{const c=calc(r),bad=(isPayer()?payerIssues(r):issues(r,data.profile)).err.length;return `<button data-action="select" data-id="${r.id}" aria-pressed="${active===r.id}"><span><b>${(d=>`${d.y}/${d.m}/${d.d}`)(roc(r.date))}</b><small>${r.issued?(isPayer()?'已寄出':'已開立'):bad?'整理中':isPayer()?'可輸出':'可列印'}</small></span><strong>${esc(r.payer||'未填支付單位')}</strong><small>${docKind(r)}・實領 ${money(c.net)}</small></button>`;}).join(''):'<p class="help">還沒有文件。按上方「新增領據」或「新增勞務報酬單」開始。</p>');
 }
 function renderProfileState(){
  const p=data.profile,id=p.idNo.trim()?idCheck(p.idNo):'';
@@ -570,7 +570,7 @@ function renderProfileState(){
 function fillProfile(){document.querySelectorAll('[data-profile]').forEach(el=>{el.value=data.profile[el.dataset.profile];});$('remember').checked=data.profile.rememberSensitive;renderProfileState();}
 function renderEditor(){
  schedulePreview();const r=current();
- if(!r){$('editor').innerHTML='<section class="panel empty"><p class="eyebrow">從一張領據開始</p><h2>選一張，或新增領據。</h2><p>受領人資料填一次就好，<br>每張領據只要填支付單位、事由與金額。</p></section>';return;}
+ if(!r){$('editor').innerHTML='<section class="panel empty"><p class="eyebrow">從一張文件開始</p><h2>選一張，或新增領據、勞務報酬單。</h2><p>受領人資料填一次就好，<br>每張只要填支付單位、事由與金額。<br>兩種都能自己開，也能切到付款方模式做給執行者填。</p></section>';return;}
  const disabled=blocked||r.issued,cat=CATS[r.category];
  $('editor').innerHTML=`<section class="panel editor" aria-labelledby="editor-title"><div class="head"><div><p class="eyebrow">${docKind(r)}</p><h2 id="editor-title">${esc(r.payer||'新的'+docKind(r))}</h2></div><div class="actions"><button class="quiet small" data-action="duplicate" ${blocked?'disabled':''}>複製成新領據</button><button class="quiet danger small" data-action="delete" ${blocked?'disabled':''}>刪除</button></div></div>
 ${r.issued?'<p class="note">已標記開立。修改前請先按「恢復編輯」。</p>':''}
@@ -750,7 +750,8 @@ function download(text,name){const url=URL.createObjectURL(new Blob([text],{type
 $('export').onclick=()=>{try{const raw=validate(data);if((data.profile.idNo||data.profile.account)&&!confirm('備份檔會包含身分證字號與帳號，請存放在安全的位置。\n繼續匯出？'))return;download(raw,`個人領據-備份-${today()}.json`);}catch(e){notice(e.message);}};
 $('import').onclick=()=>$('import-file').click();
 $('import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>LIMIT)throw Error('備份超過 2 MB。');const next=JSON.parse(await f.text());validate(next);const ids=new Set(data.receipts.map(r=>r.id)),add=next.receipts.filter(r=>!ids.has(r.id)),useProfile=!data.profile.name.trim()&&next.profile.name.trim();if(!confirm(`加入 ${add.length} 張新領據？\n${next.receipts.length-add.length} 張已存在，會略過。${useProfile?'\n也會帶入備份中的受領人資料。':''}`))return;if(update(d=>{d.receipts.push(...structuredClone(add));if(useProfile)d.profile=structuredClone(next.profile);})){fillProfile();notice(`已加入 ${add.length} 張領據。`);}}catch(err){notice(err.message||'無法讀取備份檔。');}};
-$('new-receipt').onclick=()=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0],r=newReceipt(last);if(update(d=>d.receipts.push(r),false)){active=r.id;notice('');renderList();renderEditor();$('editor').querySelector('[data-field=payer]')?.focus();}};
+const newDoc=e=>{const last=[...data.receipts].sort((a,b)=>b.date.localeCompare(a.date))[0],r=newReceipt(last,e.currentTarget.dataset.type);if(update(d=>d.receipts.push(r),false)){active=r.id;notice('');renderList();renderEditor();$('editor').querySelector('[data-field=payer]')?.focus();}};
+$('new-receipt').onclick=newDoc;$('new-labor').onclick=newDoc;
 $('clear').onclick=()=>{if(!confirm('只清除此工具的本機紀錄？請先匯出備份。\n不會清除 Dong Tools 其他工具的資料。'))return;try{localStorage.removeItem(KEY);localStorage.removeItem(PAYER_KEY);payer={mode:payer.mode,contact:''};active='';sigURL='';clearAtt();attConsent=false;load();fillProfile();storageMessage();renderList();renderEditor();}catch{notice('瀏覽器不允許清除，原資料未變更。');}};
 $('remember').onchange=e=>{update(d=>{d.profile.rememberSensitive=e.target.checked;},false);};
 document.addEventListener('input',e=>{
