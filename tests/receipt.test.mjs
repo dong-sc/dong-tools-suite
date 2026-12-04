@@ -408,7 +408,7 @@ test("Word export is a valid docx with fill cells, declarations and an attachmen
   assert.match(doc, /w:type="page"/);
   assert.match(doc, /身分證正面/);
   // 框內不放文字，貼上照片時不會蓋到證件；影本加註只有線上版需要
-  assert.doesNotMatch(doc, /把照片拖曳或貼到這裡|他用無效/);
+  assert.doesNotMatch(doc, /把照片拖曳或貼到這裡|他用無效|正本相符/);
   assert.doesNotMatch(doc, /simple-pdf\.donglinphoto\.com/);
   // 只用各平台都有的字，Pages 打開時不跳遺失字體警告
   assert.doesNotMatch(
@@ -450,6 +450,7 @@ test("payee Word export fills in the profile and embeds signature and copies", (
   assert.doesNotMatch(doc, /淡藍色格子|EEF2FF|受領人聲明|☐/);
   assert.match(doc, /附件：身分證正面、存摺封面影本，見次頁/);
   assert.match(doc, /他用無效/);
+  assert.doesNotMatch(doc, /正本相符/);
   assert.doesNotMatch(doc, /身分證反面/);
   assert.equal(doc.match(/<wp:inline/g).length, 3);
   assert.deepEqual(
