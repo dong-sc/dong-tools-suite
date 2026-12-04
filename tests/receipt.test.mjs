@@ -243,17 +243,11 @@ test("payer mode only needs payer-side fields and prints blank payee cells", () 
     true,
   );
   assert.match(payerIssues(receipt({ payer: "" })).err.join(), /支付單位/);
-  const out = receiptHTML(
-    r,
-    null,
-    "",
-    {},
-    { blank: true, docType: "labor", contact: "王小姐" },
-  );
+  const out = receiptHTML(r, null, "", {}, { blank: true, docType: "labor" });
   assert.match(out, /勞務報酬單/);
   assert.match(out, /給付單位/);
   assert.equal(out.match(/class="fill"/g).length, 9);
-  assert.match(out, /填好後請回傳給：王小姐/);
+  assert.doesNotMatch(out, /回傳給/);
   assert.match(out, /受領人聲明/);
   assert.equal(out.match(/class="box round"/g).length, 2);
   assert.match(out, /免扣二代健保補充保費資格/);
@@ -309,7 +303,7 @@ test("fillable PDF has nine empty text fields and the declaration boxes", async 
   });
   const result = await vm.runInContext(
     `(async () => {
-      const bytes = await fillablePDF(PDFLib, fontkit, (t) => hbSubset(wasm, new Uint8Array(fontBytes), t), r, { docType: "receipt", contact: "王小姐" });
+      const bytes = await fillablePDF(PDFLib, fontkit, (t) => hbSubset(wasm, new Uint8Array(fontBytes), t), r, { docType: "receipt" });
       const doc = await PDFLib.PDFDocument.load(bytes);
       const fields = doc.getForm().getFields();
       const texts = fields.filter((f) => f instanceof PDFLib.PDFTextField);
@@ -396,7 +390,7 @@ const unzipStored = (bytes) => {
 };
 
 test("Word export is a valid docx with fill cells, declarations and an attachment page", () => {
-  const bytes = wordDoc(receipt(), { docType: "labor", contact: "王小姐" });
+  const bytes = wordDoc(receipt(), { docType: "labor" });
   const files = unzipStored(bytes);
   for (const part of [
     "[Content_Types].xml",
@@ -408,11 +402,13 @@ test("Word export is a valid docx with fill cells, declarations and an attachmen
     assert.ok(files[part], part);
   const doc = files["word/document.xml"];
   assert.match(doc, /勞務報酬單/);
-  assert.match(doc, /填好後請回傳給：王小姐/);
+  assert.doesNotMatch(doc, /回傳給/);
   assert.match(doc, /用 Word、Pages 或 Google 文件打開/);
   assert.match(doc, /受領人聲明/);
   assert.match(doc, /w:type="page"/);
   assert.match(doc, /身分證正面/);
+  // 框內不放文字，貼上照片時不會蓋到證件；影本加註只有線上版需要
+  assert.doesNotMatch(doc, /把照片拖曳或貼到這裡|他用無效/);
   assert.doesNotMatch(doc, /simple-pdf\.donglinphoto\.com/);
   // 只用各平台都有的字，Pages 打開時不跳遺失字體警告
   assert.doesNotMatch(
@@ -436,4 +432,39 @@ test("fillable PDF instructions can point to the Fill tool", () => {
   assert.match(withLink, /simple-pdf\.donglinphoto\.com/);
   const without = receiptHTML(receipt(), null, "", {}, { blank: true });
   assert.doesNotMatch(without, /simple-pdf\.donglinphoto\.com/);
+});
+
+test("payee Word export fills in the profile and embeds signature and copies", () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+  const img = { bytes: png, w: 800, h: 500, ext: "png" };
+  const files = unzipStored(
+    wordDoc(receipt(), {
+      docType: "receipt",
+      profile: profile(),
+      images: { sig: img, idFront: img, passbook: img },
+    }),
+  );
+  const doc = files["word/document.xml"];
+  assert.match(doc, /王小明/);
+  assert.match(doc, /A123456789/);
+  assert.doesNotMatch(doc, /淡藍色格子|EEF2FF|受領人聲明|☐/);
+  assert.match(doc, /附件：身分證正面、存摺封面影本，見次頁/);
+  assert.match(doc, /他用無效/);
+  assert.doesNotMatch(doc, /身分證反面/);
+  assert.equal(doc.match(/<wp:inline/g).length, 3);
+  assert.deepEqual(
+    Object.keys(files).filter((f) => f.startsWith("word/media/")),
+    ["word/media/image1.png", "word/media/image2.png", "word/media/image3.png"],
+  );
+  assert.equal(
+    files["word/_rels/document.xml.rels"].match(/relationships\/image"/g)
+      .length,
+    3,
+  );
+  assert.match(files["[Content_Types].xml"], /Extension="png"/);
+  // 沒有附件就沒有附件頁
+  const plain = unzipStored(
+    wordDoc(receipt(), { docType: "receipt", profile: profile() }),
+  )["word/document.xml"];
+  assert.doesNotMatch(plain, /w:type="page"|見次頁/);
 });
