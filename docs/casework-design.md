@@ -317,6 +317,16 @@ function rocDate(iso, long = false) {
 - 每段去掉 `\ / : * ? " < > |` 與換行，空白縮成一個，最長 40 字。
 - 用列印另存 PDF 的工具（Casework 01–04、06），列印期間把頁面標題換成檔名，結束後還原；瀏覽器另存 PDF 的預設檔名取自頁面標題。
 
+## 10.5 搜尋與 AI 助理（SEO／AEO）
+
+- 目的：讓用工具的人有機會認識 Dong Lin Photo。結構化資料裡每個工具的 `author`、`publisher` 都指向 `https://donglinphoto.com/#organization`，與攝影網站首頁的 Organization 是同一個實體。
+- 建置時由 `scripts/structured-data.mjs` 產生，不手寫第二份：
+  - 總站：`WebSite` ＋ 工具 `ItemList` ＋ 作者，資料來自 `tools.ts`。
+  - 本站工具頁：`WebApplication`（免費、作者）＋ `FAQPage`。FAQ 直接讀頁面使用說明裡的 `<details>`，改說明就會跟著變。
+  - `dist/llms.txt`：給 AI 助理讀的網站摘要，含 Casework 順序與作者連結。
+- 每個工具的常見問題最後一題是「這個工具是誰做的？要付費嗎？」，回答免費並連到 donglinphoto.com。語氣維持平實，不寫成廣告。
+- 輸出的文件（PDF、Word）不放任何推廣內容。
+
 ## 11. 之後再考慮
 
 - 手動切換深淺色。
