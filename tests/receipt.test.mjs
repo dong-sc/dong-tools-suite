@@ -11,7 +11,7 @@ const html = readFileSync(
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new vm.Script(script);
 // Exercise the standalone file's actual pure helpers (everything before app state).
-const context = vm.createContext({ Blob, structuredClone });
+const context = vm.createContext({ Blob, structuredClone, TextEncoder });
 vm.runInContext(script.slice(0, script.indexOf("let data=")), context);
 const {
   upper,
@@ -24,6 +24,7 @@ const {
   wmText,
   stored,
   payerIssues,
+  wordDoc,
 } = context;
 
 const receipt = (over = {}) => ({
@@ -352,4 +353,69 @@ test("file names follow 類型_對象_案名_日期 and drop empty or unsafe par
     context.fileName("勞務報酬單", "", "", "2026-12-04", "待填"),
     "勞務報酬單_2026-12-04_待填",
   );
+});
+
+// 讀出 store-only ZIP 的檔案（檢查 CRC），回傳 { 路徑: 文字 }。
+const unzipStored = (bytes) => {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (d) => {
+    let c = 0xffffffff;
+    for (const b of d) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const out = {};
+  let p = 0;
+  while (view.getUint32(p, true) === 0x04034b50) {
+    assert.equal(view.getUint16(p + 8, true), 0, "stored, not deflated");
+    const crc = view.getUint32(p + 14, true);
+    const size = view.getUint32(p + 18, true);
+    const nameLen = view.getUint16(p + 26, true);
+    const extra = view.getUint16(p + 28, true);
+    const name = new TextDecoder().decode(bytes.subarray(p + 30, p + 30 + nameLen));
+    const data = bytes.subarray(p + 30 + nameLen + extra, p + 30 + nameLen + extra + size);
+    assert.equal(crc32(data), crc, `CRC of ${name}`);
+    out[name] = new TextDecoder().decode(data);
+    p += 30 + nameLen + extra + size;
+  }
+  assert.equal(view.getUint32(p, true), 0x02014b50, "central directory follows");
+  return out;
+};
+
+test("Word export is a valid docx with fill cells, declarations and an attachment page", () => {
+  const bytes = wordDoc(receipt(), { docType: "labor", contact: "王小姐" });
+  const files = unzipStored(bytes);
+  for (const part of [
+    "[Content_Types].xml",
+    "_rels/.rels",
+    "word/document.xml",
+    "word/styles.xml",
+    "word/_rels/document.xml.rels",
+  ])
+    assert.ok(files[part], part);
+  const doc = files["word/document.xml"];
+  assert.match(doc, /勞務報酬單/);
+  assert.match(doc, /填好後請回傳給：王小姐/);
+  assert.match(doc, /用 Word、Pages 或 Google 文件打開/);
+  assert.match(doc, /受領人聲明/);
+  assert.match(doc, /w:type="page"/);
+  assert.match(doc, /身分證正面/);
+  assert.doesNotMatch(doc, /simple-pdf\.donglinphoto\.com/);
+  // 只用各平台都有的字，Pages 打開時不跳遺失字體警告
+  assert.doesNotMatch(doc + files["word/styles.xml"], /MS Gothic|JhengHei|w:sdt/);
+  const receiptDoc = unzipStored(wordDoc(receipt(), { docType: "receipt" }))[
+    "word/document.xml"
+  ];
+  assert.match(receiptDoc, /茲收到/);
+});
+
+test("fillable PDF instructions can point to the Fill tool", () => {
+  const withLink = receiptHTML(receipt(), null, "", {}, { blank: true, fillLink: true });
+  assert.match(withLink, /simple-pdf\.donglinphoto\.com/);
+  const without = receiptHTML(receipt(), null, "", {}, { blank: true });
+  assert.doesNotMatch(without, /simple-pdf\.donglinphoto\.com/);
 });
