@@ -6,7 +6,7 @@ export const HUB = "https://tools.donglinphoto.com/";
  * Turn the tools.ts catalog into the data the series bar needs, and refuse to build
  * when the series is inconsistent (gaps in numbering, unknown next steps).
  */
-export function buildCaseworkData(tools, casework) {
+export function buildCaseworkData(tools, casework, author = null) {
   const steps = tools
     .filter((tool) => tool.series)
     .map((tool) => ({
@@ -36,7 +36,7 @@ export function buildCaseworkData(tools, casework) {
   for (const s of steps)
     if (!stages.has(s.stage))
       throw new Error(`Casework step ${s.id} has unknown stage ${s.stage}`);
-  return { name: casework.name, hub: HUB, steps };
+  return { name: casework.name, hub: HUB, steps, author };
 }
 
 export async function renderSeriesScript(data) {

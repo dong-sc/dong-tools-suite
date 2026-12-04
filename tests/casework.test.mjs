@@ -213,3 +213,30 @@ test("manual pages mount the bar into their own element", async () => {
   close.listeners.click();
   assert.equal(slot.children.includes(card), false);
 });
+
+test("the author's photography links appear in the bar, the next-step card and the promo card", async () => {
+  const author = {
+    name: "Dong Lin Photo",
+    home: "https://example.test/",
+    works: "https://example.test/works",
+    booking: "https://example.test/booking",
+    services: "活動、舞台與記者會",
+    title: "做這些工具的人，平常在拍照。",
+    body: "<b>主要拍活動</b>",
+  };
+  const api = await runtime(buildCaseworkData(tools(), casework, author));
+  assert.match(
+    api.barHTML(api.model("receipt")),
+    /class="dtc-author" href="https:\/\/example.test\/works"/,
+  );
+  assert.match(api.nextHTML(api.model("payment")), /看作品.*談拍攝合作/);
+  assert.match(api.nextHTML(api.model("travel")), /看作品/);
+  const promo = api.promoHTML();
+  assert.match(promo, /做這些工具的人，平常在拍照。/);
+  assert.match(promo, /&lt;b&gt;主要拍活動/);
+  assert.match(promo, /看攝影作品.*談拍攝合作/);
+
+  const plain = await runtime(buildCaseworkData(tools(), casework));
+  assert.doesNotMatch(plain.barHTML(plain.model("receipt")), /dtc-author/);
+  assert.equal(plain.promoHTML(), "");
+});
