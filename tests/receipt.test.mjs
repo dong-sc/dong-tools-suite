@@ -342,3 +342,14 @@ test("payee print can switch to 勞務報酬單 wording", () => {
   assert.match(receiptHTML(receipt(), profile(), ""), /茲收到/);
   assert.match(wmText(receipt(), "勞務報酬單"), /」勞務報酬單使用/);
 });
+
+test("file names follow 類型_對象_案名_日期 and drop empty or unsafe parts", () => {
+  assert.equal(
+    context.fileName("領據", "某/基金會", "  年會\n攝影 ", "2026-12-04"),
+    "領據_某-基金會_年會 攝影_2026-12-04",
+  );
+  assert.equal(
+    context.fileName("勞務報酬單", "", "", "2026-12-04", "待填"),
+    "勞務報酬單_2026-12-04_待填",
+  );
+});
