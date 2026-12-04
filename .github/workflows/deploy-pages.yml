@@ -42,6 +42,9 @@ jobs:
       - name: Casework series tests
         run: node --test tests/casework.test.mjs
 
+      - name: Structured data and llms.txt tests
+        run: node --test tests/site-metadata.test.mjs
+
       - name: Build
         run: npm run build
 
