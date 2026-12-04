@@ -413,6 +413,8 @@ test("Word export is a valid docx with fill cells, declarations and an attachmen
   assert.match(doc, /受領人聲明/);
   assert.match(doc, /w:type="page"/);
   assert.match(doc, /身分證正面/);
+  // 框內不放文字，貼上照片時不會蓋到證件；影本加註只有線上版需要
+  assert.doesNotMatch(doc, /把照片拖曳或貼到這裡|他用無效/);
   assert.doesNotMatch(doc, /simple-pdf\.donglinphoto\.com/);
   // 只用各平台都有的字，Pages 打開時不跳遺失字體警告
   assert.doesNotMatch(
