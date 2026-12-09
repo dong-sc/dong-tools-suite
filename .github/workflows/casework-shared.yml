@@ -1,0 +1,43 @@
+name: Casework 共用檔檢查
+
+# 比對 GitHub 上報價、範圍、請款三個 repo 的共用檔，是否和 shared/casework-react 一致。
+# 不一致時這個 workflow 會失敗，GitHub 會寄信通知。修法見 shared/casework-react/README.md。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "shared/casework-react/**"
+      - "scripts/casework-shared.mjs"
+  schedule:
+    - cron: "0 1 * * 1" # 每週一 09:00（台北）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: dong-tools-suite
+      - uses: actions/checkout@v6
+        with:
+          repository: dong-sc/simple-quote-generator
+          path: simple-quote-generator
+      - uses: actions/checkout@v6
+        with:
+          repository: dong-sc/simple-scope-confirmation-generator
+          path: simple-scope-confirmation-generator
+      - uses: actions/checkout@v6
+        with:
+          repository: dong-sc/simple-payment-request-generator
+          path: simple-payment-request-generator
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 比對共用檔
+        run: node dong-tools-suite/scripts/casework-shared.mjs check
