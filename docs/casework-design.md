@@ -327,6 +327,13 @@ function rocDate(iso, long = false) {
 - 每個工具的常見問題最後一題是「這個工具是誰做的？要付費嗎？」，回答免費並連到 donglinphoto.com。語氣維持平實，不寫成廣告。
 - 輸出的文件（PDF、Word）不放任何推廣內容。
 
+## 10.6 共用程式（01 報價、02 範圍、03 請款）
+
+- 三個 React 工具共用的元件、儲存、樣式、設定與 workflow，正本放在本 repo 的 `shared/casework-react/`；各 repo 裡的是複本，清單記在各自的 `casework-shared.json`。
+- 改共用檔：改正本 → `npm run casework:sync`（預設同步到放在旁邊的三個 repo）→ 三個 repo 各自測試、開 PR。步驟見 `shared/casework-react/README.md`。
+- 各工具不同的地方只放在 `src/tool.config.ts`（id、名稱、網址、分享與計數文字）和 `src/styles/tool.css`（識別色）。共用檔裡不寫死任何一個工具的名稱或網址。
+- 防呆：各 repo 的 `tests/casework-shared.test.mjs` 擋住單獨修改；本 repo 的「Casework 共用檔檢查」workflow 每週一比對 GitHub 上三個 repo。
+
 ## 11. 之後再考慮
 
 - 手動切換深淺色。

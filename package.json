@@ -9,7 +9,9 @@
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --check ."
+    "format": "prettier --check .",
+    "casework:sync": "node scripts/casework-shared.mjs sync",
+    "casework:check": "node scripts/casework-shared.mjs check"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -1,0 +1,90 @@
+/* 列印只輸出 A4 文件本身（docs/casework-design.md §6）。
+   頁面邊界交給 .doc-sheet 的內距，@page 不另留白。 */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  :root,
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .doc-sheet,
+  .doc-sheet * {
+    visibility: visible !important;
+  }
+
+  [data-casework-bar],
+  [data-casework-next],
+  .dong-tools-bar,
+  .cw-hero,
+  .cw-privacy,
+  .cw-toolbar,
+  .cw-footer,
+  .cw-list,
+  .form-pane,
+  .tool-guide-content,
+  .support-section,
+  .author-promo-section {
+    display: none !important;
+  }
+
+  .cw-shell,
+  .app-shell {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .workspace {
+    display: block;
+  }
+
+  .preview-pane {
+    position: static;
+    display: block !important;
+  }
+
+  /* 畫面上的縮放只給預覽用，列印時回到原尺寸。 */
+  .cw-preview-frame,
+  .cw-preview-page {
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  .doc-sheet {
+    width: 210mm;
+    max-width: none;
+    min-height: 296mm;
+    margin: 0;
+    padding: 20mm 18mm 14mm;
+    border: 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .doc-head h2 {
+    padding: 0 30mm;
+    font-size: 25pt;
+  }
+
+  .doc-no,
+  .doc-logo {
+    position: absolute;
+    margin: 0;
+  }
+}

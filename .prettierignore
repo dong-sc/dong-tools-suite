@@ -4,3 +4,6 @@ public/favicon.ico
 public/og-image.png
 
 public/receipt/vendor/
+
+# Casework 共用檔沿用三個工具 repo 的格式（單引號），不套本站設定
+shared/

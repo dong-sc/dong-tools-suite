@@ -42,6 +42,9 @@ jobs:
       - name: Casework series tests
         run: node --test tests/casework.test.mjs
 
+      - name: Casework shared kit tests
+        run: node --test tests/casework-shared.test.mjs
+
       - name: Build
         run: npm run build
 
