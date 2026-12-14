@@ -60,7 +60,7 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.75}
 .tag{display:inline-block;font-size:11px;color:var(--accent);background:var(--soft);border-radius:999px;padding:3px 9px;margin-bottom:8px}
 .footer{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;color:var(--muted);font-size:12px;line-height:1.85}
-.footer ul{padding-left:18px;margin:8px 0}
+.footer ul{padding-left:18px;margin:8px 0}.footer summary,.compare>summary{cursor:pointer;width:fit-content}.compare>summary{list-style:none;display:flex;align-items:center;gap:8px}.compare>summary::-webkit-details-marker{display:none}.compare>summary::after{content:"⌄";color:var(--muted)}.compare[open]>summary::after{content:"⌃"}.compare>summary h2{margin:0}
 .footer a{overflow-wrap:anywhere}
 @media(max-width:420px){.shell{padding:0 12px 24px}h1{font-size:23px}.grid2{grid-template-columns:minmax(0,1fr)}.seg.three{grid-template-columns:minmax(0,1fr)}.stop{grid-template-columns:14px 56px minmax(0,1fr);gap:8px}}
 .tool-identity{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:#4a514c;font-size:16px;font-weight:650}.tool-identity img{width:48px;height:48px;flex-shrink:0}
@@ -82,7 +82,7 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 <script src="/casework/series.js" async></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "高鐵照片上傳時間估算", "url": "https://tools.donglinphoto.com/thsr-upload/", "description": "輸入照片張數、單張大小與估算上傳速度，計算台灣高鐵途中上傳所需時間，參考北上、南下行程的較可靠路段與風險窗口。", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant-TW"}</script>
 <style>
-.tool-guide{flex:none;margin:0;padding:8px 18px;max-height:40vh;overflow:auto;font-size:13px;line-height:1.7;border-top:1px solid #8885}.tool-guide>summary{cursor:pointer}.tool-guide-content{max-width:960px;margin:0 auto;padding:24px 20px;font-size:14px;line-height:1.8;text-align:left}.tool-guide-content h2{font-size:18px;margin:18px 0 8px}.tool-guide-content p{margin:8px 0}.tool-guide-content ol{padding-left:24px}.tool-guide-content details{margin:8px 0}.tool-guide-content summary{cursor:pointer}.tool-guide-content a{color:inherit;text-decoration:underline}@media print{.tool-guide,.tool-guide-content{display:none!important}}
+.tool-guide{flex:none;margin:0;padding:8px 18px;max-height:40vh;overflow:auto;font-size:13px;line-height:1.7;border-top:1px solid #8885}.tool-guide>summary{cursor:pointer}.tool-guide-content{max-width:960px;margin:0;padding:24px 0;font-size:14px;line-height:1.8;text-align:left}.cw-guide>summary{width:fit-content;cursor:pointer;color:var(--muted,#6b6e60);font-size:13px}.cw-guide>summary:hover,.cw-guide[open]>summary{color:var(--ink,#111)}.tool-guide-content h2{font-size:18px;margin:18px 0 8px}.tool-guide-content p{margin:8px 0}.tool-guide-content ol{padding-left:24px}.tool-guide-content details details{margin:8px 0}.tool-guide-content summary{cursor:pointer}.tool-guide-content a{color:inherit;text-decoration:underline}@media print{.tool-guide,.tool-guide-content{display:none!important}}
 
 .dong-tools-bar{border-bottom:1px solid #282828;background:#111;color:#fff}
 .dong-tools-bar-inner{display:flex;min-height:44px;max-width:1440px;margin:0 auto;padding:0 28px;align-items:center;justify-content:space-between;gap:20px}
@@ -99,17 +99,14 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 <body>
 <nav class="dong-tools-bar" aria-label="Dong Tools 品牌導覽"><div class="dong-tools-bar-inner"><a class="dong-tools-brand" aria-label="THSR Upload · Dong Tools（前往工具總站）" href="https://tools.donglinphoto.com/"><img src="/identity/thsr-upload/logo-white.svg" alt="" width="32" height="32"><span>THSR Upload</span><span class="dong-tools-family">Dong Tools</span></a><a class="dong-tools-hub-link" href="https://tools.donglinphoto.com/">所有工具 <span aria-hidden="true">↗</span></a></div></nav>
 <div class="shell">
-<header class="top"><span class="local">免登入 · 本機計算</span></header>
 
 <section class="hero"><div class="tool-identity"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM3NDYyODgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBUSFNSIFVwbG9hZCI+PGcgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMjAgMTNhMjMgMjMgMCAxIDAgMjQgME0zMiAzN1Y5TTIzIDE4bDktOSA5IDkiLz48L2c+PC9zdmc+Cg==" width="48" height="48" alt=""><span>THSR Upload</span></div>
-<p class="eyebrow">THSR Upload Window</p>
 <h1>高鐵照片上傳時間估算</h1>
-<p>活動結束、上車開傳。估一下這批照片該在哪一段路傳完，哪一段不要當成 deadline。分鐘數是工作用保守估算。</p>
+<p>上車開傳，估這批照片在哪一段傳得完。</p>
 </section>
 
 <section class="panel">
 <h2>行程</h2>
-<p>停靠型態只用來估算行車時間窗，不代表每一班車完全相同。</p>
 <div class="seg" role="group" aria-label="方向">
 <button type="button" id="dirN" aria-pressed="true">左營 → 台北</button>
 <button type="button" id="dirS" aria-pressed="false">台北 → 左營</button>
@@ -147,7 +144,7 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 </label>
 <label id="customWrap" hidden>自訂速度（Mbps）<input type="number" id="customSpeed" min="0.5" max="200" step="0.5" value="8" inputmode="decimal"></label>
 </div>
-<p class="note">預設 8（台灣大哥大）／10 Mbps（中華電信）是保守工作估值，不是官方或高鐵保證速率。</p>
+<p class="note">8／10 Mbps 為保守估值，非官方速率。</p>
 </section>
 
 <section class="panel">
@@ -195,8 +192,8 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 <div class="legend"><span><i style="background:#6f9a72"></i>可放心傳</span><span><i style="background:#c9a94b"></i>看剩餘量</span><span><i style="background:#c07f6f"></i>不要押 deadline</span></div>
 </section>
 
-<section class="panel">
-<h2>台灣大哥大 vs 中華電信</h2>
+<details class="panel compare">
+<summary><h2>台灣大哥大 vs 中華電信</h2></summary>
 <p>你的主線是台灣大哥大。以下為公開全台數據，僅供參考，不代表高鐵沿線表現。</p>
 <table>
 <thead><tr><th>項目</th><th>中華電信</th><th>台灣大哥大</th></tr></thead>
@@ -206,18 +203,19 @@ th{font-size:11px;color:var(--muted);font-weight:600}
 </tbody>
 </table>
 <p class="note">資料：Opensignal 2025/12 台灣行動網路體驗報告。本工具計算不採用全台平均，仍維持 8／10 Mbps 保守工作值。</p>
-</section>
+</details>
 
 <div data-dlp-promo></div>
-<section class="tool-guide-content" aria-label="高鐵照片上傳時間估算使用說明"><h2>高鐵照片上傳時間估算可以做什麼？</h2><p>依檔案量、假設速度與行車時間，估算照片上傳需要多久，協助安排高鐵途中交件。</p><h2>三步使用方法</h2><ol><li>選擇北上或南下行程、停靠型態與發車時間。</li><li>設定連線速度、照片張數與單張檔案大小。</li><li>查看估算時間與路段提醒，為續傳與交件預留餘裕。</li></ol><h2>常見問題</h2><details><summary>會實際上傳照片或測速嗎？</summary><p>不會。這是依輸入條件計算的估算器，不會上傳照片，也不會測量即時網速。</p></details><details><summary>安全窗代表一定能傳完嗎？</summary><p>不代表。結果取決於假設速度與時間窗，實際訊號、壅塞、班次與上傳服務都可能影響完成時間。</p></details><details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，常在高鐵上趕著交件，就寫成工具分享出來。需要活動攝影時，可以到 <a href="https://donglinphoto.com">donglinphoto.com</a> 看作品與預約。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></section>
+<section class="tool-guide-content" aria-label="高鐵照片上傳時間估算使用說明"><details class="cw-guide"><summary>使用說明與常見問題</summary><h2>高鐵照片上傳時間估算可以做什麼？</h2><p>依檔案量、假設速度與行車時間，估算照片上傳需要多久，協助安排高鐵途中交件。</p><h2>三步使用方法</h2><ol><li>選擇北上或南下行程、停靠型態與發車時間。</li><li>設定連線速度、照片張數與單張檔案大小。</li><li>查看估算時間與路段提醒，為續傳與交件預留餘裕。</li></ol><h2>常見問題</h2><details><summary>會實際上傳照片或測速嗎？</summary><p>不會。這是依輸入條件計算的估算器，不會上傳照片，也不會測量即時網速。</p></details><details><summary>安全窗代表一定能傳完嗎？</summary><p>不代表。結果取決於假設速度與時間窗，實際訊號、壅塞、班次與上傳服務都可能影響完成時間。</p></details><details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，常在高鐵上趕著交件，就寫成工具分享出來。需要活動攝影時，可以到 <a href="https://donglinphoto.com">donglinphoto.com</a> 看作品與預約。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></details></section>
 <footer class="footer">
-<p>資料來源與限制</p>
+<details class="sources"><summary>資料來源與限制</summary>
 <ul>
 <li><a href="https://www.thsrc.com.tw/ArticleContent/a3b630bb-1066-4352-a1ef-58c7b4e8ef7c" target="_blank" rel="noreferrer">台灣高鐵 2026/2/2 起時刻表 ↗</a></li>
 <li><a href="https://www.thsrc.com.tw/ArticleContent/2c4dc669-8a29-4f1e-94da-8f985983be38" target="_blank" rel="noreferrer">台灣高鐵 2026/03/25「高鐵2.0」全線通訊升級 ↗</a>：369 組舊設備將升級為超過 2,200 座 RRH，2026 年底優先改善南港至板橋地下段及部分隧道，2027 年底提升全線，因此本工具的風險帶未來可能需要更新。</li>
 <li><a href="https://www.ncc.gov.tw/chinese/files/ebook/164/ebook/NCC%20News10612.pdf" target="_blank" rel="noreferrer">NCC 高鐵隧道通訊改善資料（PDF）↗</a></li>
 <li><a href="https://insights.opensignal.com/reports/2025/12/taiwan/mobile-network-experience" target="_blank" rel="noreferrer">Opensignal 2025/12 台灣報告 ↗</a></li>
 </ul>
+</details>
 <p>2026/09 工作版 · 路段分鐘數是工作用保守估算，不是列車即時定位或電信商 SLA。</p>
 <p class="local" id="visits" hidden></p>
 </footer>

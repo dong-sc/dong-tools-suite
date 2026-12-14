@@ -1,6 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
-import { ClosingNote } from "@/components/site/ClosingNote";
 import { Footer } from "@/components/site/Footer";
 import { Hero } from "@/components/site/Hero";
 import { Nav } from "@/components/site/Nav";
@@ -60,7 +59,6 @@ export default function App() {
           <Hero />
           <ToolsGrid />
           <PhotographyPromo />
-          <ClosingNote />
         </main>
         <Footer />
       </div>

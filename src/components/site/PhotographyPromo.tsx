@@ -26,15 +26,7 @@ export function PhotographyPromo() {
           平常在拍照。
         </h2>
 
-        <p className="mt-7 max-w-2xl text-pretty text-base leading-7 text-neutral-600 sm:text-lg sm:leading-8">
-          主要拍活動、舞台與記者會現場。報價、確認範圍、請款這些事重複久了，就順手寫成工具——把自己的麻煩處理掉，剩下的時間才好拿去把照片拍好。
-        </p>
-
-        <p className="mt-4 max-w-2xl text-pretty text-sm leading-7 text-neutral-500 sm:text-base">
-          如果你正在找攝影師，或想聊聊拍攝合作，從這裡開始。
-        </p>
-
-        <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-4">
+        <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-4">
           <a
             href="https://donglinphoto.com/works"
             target="_blank"

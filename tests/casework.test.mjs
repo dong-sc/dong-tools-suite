@@ -233,7 +233,15 @@ test("the author's photography links appear in the bar, the next-step card and t
   assert.match(api.nextHTML(api.model("travel")), /看作品/);
   const promo = api.promoHTML();
   assert.match(promo, /做這些工具的人，平常在拍照。/);
-  assert.match(promo, /&lt;b&gt;主要拍活動/);
+  assert.doesNotMatch(
+    promo,
+    /主要拍活動/,
+    "the card keeps only the title and links",
+  );
+  const escaped = await runtime(
+    buildCaseworkData(tools(), casework, { ...author, title: "<b>拍照</b>" }),
+  );
+  assert.match(escaped.promoHTML(), /&lt;b&gt;拍照/);
   assert.match(promo, /看攝影作品.*談拍攝合作/);
 
   const plain = await runtime(buildCaseworkData(tools(), casework));

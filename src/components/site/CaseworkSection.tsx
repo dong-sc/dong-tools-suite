@@ -57,9 +57,6 @@ export function CaseworkSection() {
               {casework.tagline}
             </p>
           </div>
-          <p className="max-w-sm text-pretty text-sm leading-6 text-neutral-500">
-            {casework.description}
-          </p>
         </div>
 
         <div className="casework-rail" aria-hidden="true">
