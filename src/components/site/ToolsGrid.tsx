@@ -1,7 +1,7 @@
 import { ArrowUpRight, PackageOpen } from "lucide-react";
 import { type CSSProperties } from "react";
 import { useReveal } from "@/hooks/use-reveal";
-import { casework, tools, type Tool } from "@/data/tools";
+import { tools, type Tool } from "@/data/tools";
 import { CaseworkSection } from "@/components/site/CaseworkSection";
 
 const featuredTools = tools.filter((tool) => tool.featured);
@@ -107,21 +107,13 @@ export function ToolsGrid() {
                 現在可以使用的工具
               </h2>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-neutral-500">
-              00 是照片排版；接案文件整理成 {casework.name}{" "}
-              系列，從報價到報帳照編號往下走。
-            </p>
           </div>
           {featuredTools.map((tool, index) => (
             <div key={tool.id} className="featured-row">
               <ToolCard tool={tool} index={index} number="00" />
               <div className="featured-copy">
-                <p className={eyebrow}>00 · 主打工具</p>
-                <p className="mt-4 text-balance text-2xl font-semibold leading-snug tracking-[-0.03em] text-neutral-950 sm:text-3xl">
+                <p className="text-balance text-2xl font-semibold leading-snug tracking-[-0.03em] text-neutral-950 sm:text-3xl">
                   {tool.label}
-                </p>
-                <p className="mt-3 max-w-md text-pretty text-base leading-7 text-neutral-600">
-                  {tool.description}
                 </p>
               </div>
             </div>
@@ -144,21 +136,11 @@ export function ToolsGrid() {
             >
               其他工具
             </h2>
-            <p className="mt-3 text-sm leading-6 text-neutral-500">
-              不在 {casework.name} 的流程裡，但出外拍攝時用得到。
-            </p>
           </div>
           <div className="tools-family-grid">
             {otherTools.map((tool, index) => (
               <ToolCard key={tool.id} tool={tool} index={index} />
             ))}
-            <div className="tool-placeholder">
-              <p>
-                還有空位。
-                <br />
-                下一個工具成熟後，就放進來。
-              </p>
-            </div>
           </div>
         </div>
       </section>

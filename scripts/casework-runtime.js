@@ -91,7 +91,7 @@
   /** Small link at the end of the series bar. */
   function authorLink() {
     return A
-      ? `<a class="dtc-author" href="${esc(A.works)}" target="_blank" rel="noopener">${esc(A.services)}攝影・${esc(A.name)}${external}</a>`
+      ? `<a class="dtc-author" href="${esc(A.works)}" target="_blank" rel="noopener">${esc(A.name)}${external}</a>`
       : "";
   }
   /** One line under the next-step card, shown right after the user prints or exports. */
@@ -103,9 +103,8 @@
   /** The author card for [data-dlp-promo] slots. */
   function promoHTML() {
     if (!A) return "";
-    return `<p class="dtc-k">${esc(A.name)}</p>
-<h2 class="dtc-t">${esc(A.title)}</h2>
-<p class="dtc-b">${esc(A.body)}</p>
+    return `<div><p class="dtc-k">${esc(A.name)}</p>
+<h2 class="dtc-t">${esc(A.title)}</h2></div>
 <p class="dtc-cta">${out(A.works, "看攝影作品")}${out(A.booking, "談拍攝合作")}</p>`;
   }
 
@@ -129,11 +128,11 @@
 .dtc-t a,.dtc-w a{color:inherit;text-decoration:underline;text-underline-offset:3px}.dtc-w{margin-top:4px!important;font-size:12px;color:#6b6e60}
 .dtc-author{color:#6b6e60!important}.dtc-links+.dtc-author{padding-left:16px;border-left:1px solid #e4e4dc}
 .dtc-a{margin-top:10px!important;padding-top:10px;border-top:1px solid #ecece4;font-size:12px;color:#6b6e60}.dtc-a a{color:inherit;text-decoration:underline;text-underline-offset:3px}
-.dtc-promo{margin:28px 0;padding:22px 22px 20px;border:1px solid #dfe0d6;border-radius:12px;background:#fff;color:#2b2d26;font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
-.dtc-promo p,.dtc-promo h2{margin:0}.dtc-promo .dtc-t{margin-top:6px!important;font-size:19px;line-height:1.4;letter-spacing:-.01em}.dtc-b{margin-top:8px!important;max-width:42em;color:#55584d}
-.dtc-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px!important}.dtc-cta a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:1px solid #c9cbbf;border-radius:999px;color:#202724;text-decoration:none;font-weight:600}.dtc-cta a:first-child{border-color:#202724;background:#202724;color:#fff}.dtc-cta a:hover{border-color:#202724}.dtc-promo a:focus-visible{outline:2px solid #202724;outline-offset:3px}
+.dtc-promo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:28px 0;padding:14px 18px;border:1px solid #dfe0d6;border-radius:12px;background:#fff;color:#2b2d26;font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
+.dtc-promo p,.dtc-promo h2{margin:0}.dtc-promo .dtc-t{margin-top:2px!important;font-size:15px;line-height:1.4}
+.dtc-cta{display:flex;flex-wrap:wrap;gap:8px}.dtc-cta a{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;font-size:13px;border:1px solid #c9cbbf;border-radius:999px;color:#202724;text-decoration:none;font-weight:600}.dtc-cta a:first-child{border-color:#202724;background:#202724;color:#fff}.dtc-cta a:hover{border-color:#202724}.dtc-promo a:focus-visible{outline:2px solid #202724;outline-offset:3px}
 @media(max-width:760px){.dtc-inner{padding:6px 16px}.dtc-links{margin-left:0;width:100%}.dtc-links+.dtc-author{padding-left:0;border-left:0}}
-@media(prefers-color-scheme:dark){.dtc-bar{border-bottom-color:#33352f;background:#1a1b18;color:#c9cac2}.dtc-bar a:hover,.dtc-name,.dtc-pos b{color:#f2f2ec!important}.dtc-bar a:focus-visible,.dtc-next a:focus-visible{outline-color:#e7e7e1}.dtc-dots a{background:#3a3c35}.dtc-dots a:hover,.dtc-dots a[aria-current]{filter:brightness(1.55) saturate(.9)}.dtc-next{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-k,.dtc-w,.dtc-close,.dtc-a,.dtc-b,.dtc-author{color:#a5a79d!important}.dtc-a,.dtc-links+.dtc-author{border-color:#33352f}.dtc-promo{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-cta a{border-color:#4a4c44;color:#e7e7e1}.dtc-cta a:first-child{border-color:#e7e7e1;background:#e7e7e1;color:#111}.dtc-promo a:focus-visible{outline-color:#e7e7e1}.dtc-close:hover{background:#262823;color:#fff}.dtc-close:focus-visible{outline-color:#e7e7e1}}
+@media(prefers-color-scheme:dark){.dtc-bar{border-bottom-color:#33352f;background:#1a1b18;color:#c9cac2}.dtc-bar a:hover,.dtc-name,.dtc-pos b{color:#f2f2ec!important}.dtc-bar a:focus-visible,.dtc-next a:focus-visible{outline-color:#e7e7e1}.dtc-dots a{background:#3a3c35}.dtc-dots a:hover,.dtc-dots a[aria-current]{filter:brightness(1.55) saturate(.9)}.dtc-next{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-k,.dtc-w,.dtc-close,.dtc-a,.dtc-author{color:#a5a79d!important}.dtc-a,.dtc-links+.dtc-author{border-color:#33352f}.dtc-promo{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-cta a{border-color:#4a4c44;color:#e7e7e1}.dtc-cta a:first-child{border-color:#e7e7e1;background:#e7e7e1;color:#111}.dtc-promo a:focus-visible{outline-color:#e7e7e1}.dtc-close:hover{background:#262823;color:#fff}.dtc-close:focus-visible{outline-color:#e7e7e1}}
 @media print{.dtc-bar,.dtc-next,.dtc-promo,[data-dlp-promo]{display:none!important}}`;
 
   function injectStyle() {

@@ -195,7 +195,7 @@ export const tools: Tool[] = [
       step: 5,
       stage: "collect",
       verb: "填寫表單",
-      when: "付款單位寄來 PDF 時（勞報單、領據都可以）",
+      when: "付款單位給了 PDF 時",
       output: "填好簽好的 PDF",
       next: ["travel-expense"],
     },
