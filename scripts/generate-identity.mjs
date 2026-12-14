@@ -81,6 +81,16 @@ export const family = [
     shape:
       '<path d="M13 9h38v45l-6.3-4-6.4 4-6.3-4-6.3 4-6.4-4-6.3 4ZM21 19h22M21 28h9M41 31a6 6 0 1 1 0 12a6 6 0 1 1 0-12Z"/>',
   },
+  {
+    id: "pdf-unlock",
+    name: "PDF Unlock",
+    purpose: "解除 PDF 密碼",
+    color: "#8B5E7A",
+    bg: "#F4EAF0",
+    concept: "鎖身與向外打開的鎖梁，表達用自己的密碼把檔案打開。",
+    shape:
+      '<path d="M15 29h34a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V32a3 3 0 0 1 3-3ZM21 29v-9a11 11 0 0 1 21.5-3.3M32 38v7"/>',
+  },
 ];
 function svg(tool, color = tool.color) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" style="color:${color}" role="img" aria-label="Dong Tools ${tool.name}"><g stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${tool.shape}</g></svg>\n`;
