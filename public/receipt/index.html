@@ -33,9 +33,9 @@ fieldset{padding:0;margin:0;border:0;min-width:0}fieldset:disabled input,fieldse
 .eyebrow{font-size:11px;color:var(--muted);letter-spacing:.13em;margin-bottom:6px}
 summary{cursor:pointer;min-height:30px;padding:3px 0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:11px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px}
+.toolbar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:12px 16px}.toolbar .seg{margin-left:auto}.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px}.seg label{position:relative;display:flex;align-items:center;min-height:30px;padding:0 14px;border-radius:999px;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(input:checked){background:var(--ink);color:var(--surface,#fff)}.seg label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}.cw-menu{position:relative}.cw-menu>summary{display:grid;place-items:center;min-width:42px;min-height:42px;border-radius:var(--radius,8px);color:var(--muted);font-size:18px;cursor:pointer;list-style:none}.cw-menu>summary::-webkit-details-marker{display:none}.cw-menu[open]>summary,.cw-menu>summary:hover{background:var(--soft,#f0f0ea)}.cw-menu-list{position:absolute;top:calc(100% + 6px);right:0;z-index:10;display:grid;min-width:170px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 8px 24px #0002}.cw-menu-list button{justify-content:flex-start;border:0;background:transparent;min-height:36px}.cw-menu-list button:hover:not(:disabled){background:var(--soft,#f0f0ea)}
 .doc-type{margin-bottom:18px}.doc-type .help{margin-top:6px}
-.mode{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:14px 16px;margin-bottom:12px}.mode-label{font-size:13px;font-weight:600;color:var(--ink)}.payer-mode #profile{display:none}
+.payer-mode #profile{display:none}
 .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .workspace{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
 .list{padding:14px 10px;position:sticky;top:18px;max-height:82vh;overflow:auto}.list h2{font-size:12px;color:var(--muted);padding:0 8px 10px}
@@ -119,6 +119,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 .cw-preview-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media(max-width:1180px){.workspace{grid-template-columns:200px minmax(0,1fr)}.cw-preview{grid-column:2;position:static;max-height:none}}
 @media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.cw-preview{grid-column:auto}}
+.tip{display:inline-block;margin:2px 0 0;vertical-align:middle}.tip>summary{display:inline-flex;align-items:center;cursor:pointer;list-style:none;color:var(--muted)}.tip>summary::-webkit-details-marker{display:none}.tip[open]{display:block}.tip>p,.tip>small{display:block;margin:4px 0 2px}
 </style>
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="領據、勞報單線上製作：扣繳與二代健保試算，Word／PDF 免費下載｜Dong Tools">
@@ -163,8 +164,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 <li><b>PDF 由你保管。</b>另存的 PDF 離開這個工具後，保管責任就在你身上。不要傳到群組、公開雲端連結或未加密的信件，寄出後刪除本機副本。</li>
 <li><b>替別人填寫時，你就是蒐集個資的一方。</b>承辦人替講者或合作者代填，須先取得本人同意並告知用途，用完即刪。共用電腦不要勾選「記住」，離開前按頁尾「清除此工具的本機紀錄」並關閉分頁。</li>
 </ul><details><summary>免責聲明與資料處理說明</summary><p>本工具只協助整理領據格式，並依 115 年度（2026）公告門檻試算扣繳稅額與二代健保補充保費，不構成法律、稅務或會計意見。所得類別、扣繳與補充保費金額，以扣繳義務人（付款單位）及主管機關認定為準。</p><p>使用者應自行確認輸入內容正確，並確保有權使用所輸入及上傳的個人資料。文件列印、另存、傳送或交付後，保管責任由使用者自負；因此發生的個資外洩、冒用或其他損害，在法律允許的範圍內，Dong Tools 不負賠償責任。</p><p>領據文字存在目前瀏覽器的本機儲存空間，不跨裝置同步，請定期匯出備份。身分證字號與銀行帳號預設不寫入儲存空間，勾選「記住」後才會保存在這個瀏覽器。頁面開啟時會向第三方計數服務 Abacus 送出一次瀏覽計數，不含任何表單內容。</p></details></details>
-<section class="panel mode" aria-labelledby="mode-label"><span class="mode-label" id="mode-label">誰來填受領人資料？</span><div class="radios" role="radiogroup" aria-labelledby="mode-label"><label><input type="radio" name="mode" value="payee" data-payer="mode">我是領款人，自己開</label><label><input type="radio" name="mode" value="payer" data-payer="mode">我是付款方，做好交給執行者填</label></div></section>
-<section class="toolbar panel" aria-label="建立及備份"><div class="actions"><button id="new-receipt" data-type="receipt">＋ 新增領據</button><button id="new-labor" data-type="labor">＋ 新增勞務報酬單</button></div><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
+<section class="toolbar panel" aria-label="建立及備份"><div class="actions"><button id="new-receipt" data-type="receipt" aria-label="＋ 新增領據" title="新增領據">＋ 領據</button><button id="new-labor" data-type="labor" aria-label="＋ 新增勞務報酬單" title="新增勞務報酬單">＋ 勞報單</button></div><div class="seg" role="radiogroup" aria-label="誰來填受領人資料？"><label title="我是領款人，自己開"><input type="radio" name="mode" value="payee" data-payer="mode">自己開</label><label title="我是付款方，做好交給執行者填"><input type="radio" name="mode" value="payer" data-payer="mode">給執行者填</label></div><details class="cw-menu"><summary aria-label="更多：備份" title="更多">⋯</summary><div class="cw-menu-list"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button></div></details><input id="import-file" type="file" accept="application/json,.json" hidden></section>
 <div id="storage-note" class="note" role="alert" hidden></div><p id="message" class="note" role="status" hidden></p>
 <div class="workspace" id="workspace"><aside class="panel list" id="list" aria-label="文件清單"></aside><main class="main">
 <details class="panel profile" id="profile" open><summary><div><h2>受領人資料</h2></div><span id="profile-state"></span></summary><div class="profile-body"><fieldset id="profile-fields">
@@ -970,6 +970,16 @@ fetch('https://abacus.jasoncameron.dev/hit/donglinphoto-receipt/visits',{credent
  .then(response=>{if(!response.ok)throw Error('Counter unavailable');return response.json();})
  .then(({value})=>{if(!Number.isSafeInteger(value)||value<0)return;$('visitor-counter').textContent=`🧾 已有 ${value.toLocaleString('zh-TW')} 次，不必再手寫大寫數字。`;$('visitor-counter').hidden=false;})
  .catch(()=>{});
+</script>
+<script>
+/* 文字收合：較長的 .help 說明與勾選框下的小字收成「i」，點開才看；「⋯」選單點外面或按 Esc 收起。 */
+(function(){
+var tip=function(root){if(!root.querySelectorAll)return;root.querySelectorAll('p.help:not([id]),label.check small').forEach(function(el){if(el.closest('.tip')||el.textContent.trim().length<26)return;var d=document.createElement('details');d.className='tip';d.innerHTML='<summary title="說明"><span class="cw-info" aria-hidden="true">i</span><span class="sr">說明</span></summary>';el.replaceWith(d);d.appendChild(el);});};
+tip(document.body);
+new MutationObserver(function(list){list.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)tip(n.parentNode||n);});});}).observe(document.body,{childList:true,subtree:true});
+var shut=function(e){document.querySelectorAll('.cw-menu[open]').forEach(function(m){if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target)||e.target.closest('.cw-menu-list button'))m.open=false;});};
+document.addEventListener('click',shut);document.addEventListener('keydown',shut);
+})();
 </script>
 </body>
 </html>
