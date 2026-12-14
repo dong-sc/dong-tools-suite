@@ -46,6 +46,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 .cw-preview-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media(max-width:1180px){.workspace{grid-template-columns:200px minmax(0,1fr)}.cw-preview{grid-column:2;position:static;max-height:none}}
 @media(max-width:760px){.workspace{grid-template-columns:minmax(0,1fr)}.cw-preview{grid-column:auto}}
+.tip{display:inline-block;margin:2px 0 0;vertical-align:middle}.tip>summary{display:inline-flex;align-items:center;cursor:pointer;list-style:none;color:var(--muted)}.tip>summary::-webkit-details-marker{display:none}.tip[open]{display:block}.tip>p,.tip>small{display:block;margin:4px 0 2px}.cw-menu{position:relative}.cw-menu>summary{display:grid;place-items:center;min-width:42px;min-height:42px;border-radius:var(--radius,8px);color:var(--muted);font-size:18px;cursor:pointer;list-style:none}.cw-menu>summary::-webkit-details-marker{display:none}.cw-menu[open]>summary,.cw-menu>summary:hover{background:var(--soft,#f0f0ea)}.cw-menu-list{position:absolute;top:calc(100% + 6px);right:0;z-index:10;display:grid;min-width:170px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff);box-shadow:0 8px 24px #0002}.cw-menu-list button{justify-content:flex-start;border:0;background:transparent;min-height:36px}.cw-menu-list button:hover:not(:disabled){background:var(--soft,#f0f0ea)}
 </style>
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="交通費報帳憑證黏貼單、高鐵 PDF 裁切列印｜Dong Tools">
@@ -84,7 +85,7 @@ input,select,textarea{min-height:42px;border-color:var(--line-strong);border-rad
 <div class="shell">
 <header class="cw-hero"><p class="cw-tool"><img src="/identity/travel-expense/logo.svg" alt="" width="28" height="28"><span>Travel Expense</span></p><h1>交通費報帳</h1></header>
 <details class="cw-privacy"><summary>資料只存在這台裝置，不上傳<span class="cw-info" aria-hidden="true">i</span><span class="sr">（展開資料處理說明）</span></summary><p>不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。</p><p>不需帳號，不讀取行事曆或信箱。文字只存於目前瀏覽器，不會自動跨裝置同步；請定期匯出備份。清除網站資料、使用無痕視窗或共用電腦時，請特別留意。從本機檔案開啟時，各瀏覽器的保存方式可能不同。</p><p>PDF、票面影像與開啟密碼只留在目前頁面，不上傳，也不加入文字備份。高鐵 PDF 處理需連線載入 Mozilla PDF.js；輸入與底紙列印不需外部程式。頁面開啟時會向 Abacus 累計一次瀏覽，不傳送報帳內容、PDF 或密碼。此工具協助整理，正式核銷格式仍以收件單位規定為準。</p></details>
-<section class="toolbar panel" aria-label="建立及備份"><div class="newdate"><label>整理哪一天？<input id="date" type="date" min="1900-01-01" max="2199-12-31"></label><button id="open-day">＋ 新增黏貼單</button></div><div class="actions"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></section>
+<section class="toolbar panel" aria-label="建立及備份"><div class="newdate"><label>整理哪一天？<input id="date" type="date" min="1900-01-01" max="2199-12-31"></label><button id="open-day" aria-label="＋ 新增黏貼單" title="新增黏貼單">＋ 新增</button></div><details class="cw-menu"><summary aria-label="更多：備份" title="更多">⋯</summary><div class="cw-menu-list"><button id="export">↓ 匯出備份</button><button id="import">↑ 匯入備份</button></div></details><input id="import-file" type="file" accept="application/json,.json" hidden></section>
 <div id="storage-note" class="note" role="alert" hidden></div><p id="message" class="note" role="status" hidden></p>
 <div class="monthbar"><div class="actions"><button id="prev" aria-label="上個月">←</button><input id="month" type="month" aria-label="顯示月份"><button id="next" aria-label="下個月">→</button></div><p id="month-summary"></p></div><p id="older" class="help" hidden></p>
 <div class="workspace" id="workspace"><aside class="panel days" id="days" aria-label="本月紀錄"></aside><main class="main"><div id="editor"></div><div data-casework-next></div>
@@ -269,6 +270,16 @@ fetch('https://abacus.jasoncameron.dev/hit/donglinphoto-travel-expense/visits',{
  .then(response=>{if(!response.ok)throw Error('Counter unavailable');return response.json();})
  .then(({value})=>{if(!Number.isSafeInteger(value)||value<0)return;$('visitor-counter').textContent=`🧾 已有 ${value.toLocaleString('zh-TW')} 次，決定不再用手寫跟收據搏鬥。`;$('visitor-counter').hidden=false;})
  .catch(()=>{});
+</script>
+<script>
+/* 文字收合：較長的 .help 說明與勾選框下的小字收成「i」，點開才看；「⋯」選單點外面或按 Esc 收起。 */
+(function(){
+var tip=function(root){if(!root.querySelectorAll)return;root.querySelectorAll('p.help:not([id]),label.check small').forEach(function(el){if(el.closest('.tip')||el.textContent.trim().length<26)return;var d=document.createElement('details');d.className='tip';d.innerHTML='<summary title="說明"><span class="cw-info" aria-hidden="true">i</span><span class="sr">說明</span></summary>';el.replaceWith(d);d.appendChild(el);});};
+tip(document.body);
+new MutationObserver(function(list){list.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)tip(n.parentNode||n);});});}).observe(document.body,{childList:true,subtree:true});
+var shut=function(e){document.querySelectorAll('.cw-menu[open]').forEach(function(m){if(e.type==='keydown'?e.key==='Escape':!m.contains(e.target)||e.target.closest('.cw-menu-list button'))m.open=false;});};
+document.addEventListener('click',shut);document.addEventListener('keydown',shut);
+})();
 </script>
 </body>
 </html>
