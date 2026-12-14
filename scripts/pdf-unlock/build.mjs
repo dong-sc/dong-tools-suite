@@ -8,6 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const template = readFileSync(join(here, "template.html"), "utf8");
 const qpdfJs = readFileSync(join(here, "vendor", "qpdf.cjs"), "utf8");
+const zipJs = readFileSync(join(here, "zip.js"), "utf8");
 const wasmGz = readFileSync(join(here, "vendor", "qpdf.wasm.gz")).toString(
   "base64",
 );
@@ -16,7 +17,8 @@ if (/<\/script/i.test(qpdfJs)) throw new Error("qpdf.cjs contains </script>");
 
 const html = template
   .replace("__QPDF_WASM_GZ_BASE64__", () => wasmGz)
-  .replace("__QPDF_JS__", () => qpdfJs.trim());
+  .replace("__QPDF_JS__", () => qpdfJs.trim())
+  .replace("__ZIP_JS__", () => zipJs.trim());
 
 const outDir = join(root, "public", "pdf-unlock");
 mkdirSync(outDir, { recursive: true });

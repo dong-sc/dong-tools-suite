@@ -41,8 +41,20 @@ h1{font-size:27px;line-height:1.35}
 .drop{display:block;margin-top:16px;border:1.5px dashed #b9c2b4;border-radius:12px;background:white;padding:30px 16px;text-align:center;cursor:pointer}
 .drop.over{background:var(--soft);border-color:var(--accent)}
 .drop b{display:block;font-size:16px}.drop small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
-.list{display:grid;gap:10px;margin-top:14px}
-.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.alt{text-align:center;margin-top:8px}.alt button{min-height:36px;padding:6px 12px;font-size:13px;font-weight:500;color:var(--muted)}
+.batch{margin-top:14px;background:var(--soft);border:1px solid #d3dccd;border-radius:12px;padding:14px 16px}
+.batch #summary{font-weight:600;font-size:14px}
+.batch-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.batch .hint{font-size:12px;color:var(--muted);margin-top:10px}
+.dir{color:var(--muted);font-weight:500}
+.dl.small{min-height:36px;padding:6px 12px;font-size:13px;background:white;color:var(--ink);border-color:var(--line)}.dl.small:hover{background:var(--soft)}
+.datetry{margin-top:8px;font-size:13px}.datetry summary{cursor:pointer;color:var(--muted);font-size:12px}
+.date-row{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.date-row input[type=date]{flex:1;min-width:150px;min-height:40px;border:1px solid #d5dbd1;border-radius:8px;padding:6px 10px;font-size:15px}
+.date-row button{min-height:40px;padding:6px 14px;font-size:13px}
+.date-help{font-size:12px;color:var(--muted);margin-top:8px}
+.list{display:grid;gap:8px;margin-top:14px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .name{font-weight:650;overflow-wrap:anywhere}.size{color:var(--muted);font-size:12px;white-space:nowrap}
 .msg{font-size:13px;margin-top:6px;color:var(--muted)}
@@ -71,10 +83,17 @@ h1{font-size:27px;line-height:1.35}
 </section>
 
 <label class="drop" id="drop" tabindex="0">
-<input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
-<b>選擇或拖進 PDF</b>
-<small>可以一次放多份</small>
+<input type="file" id="file" accept="application/pdf,.pdf,application/zip,.zip" multiple hidden>
+<b>選擇或拖進 PDF、zip 或整個資料夾</b>
+<small>可以一次放多份；zip 和資料夾會保留裡面的資料夾結構</small>
 </label>
+<p class="alt"><input type="file" id="folder" webkitdirectory multiple hidden><button type="button" id="pick-folder">或選一個資料夾</button></p>
+
+<div class="batch" id="batch" hidden>
+<p id="summary" role="status"></p>
+<div class="batch-actions"><button type="button" class="primary" id="zip-all" disabled>下載全部（zip）</button><button type="button" id="clear">清空列表</button></div>
+<p class="hint">在任一份輸入密碼後，會自動拿同一個密碼試其他還沒解開的檔案。密碼只留在這個分頁，關掉就清掉。zip 內保留原本的資料夾與檔名，沒解開的檔案不會放進去。</p>
+</div>
 
 <div class="list" id="list"></div>
 
@@ -90,12 +109,13 @@ h1{font-size:27px;line-height:1.35}
 <p>以上只是常見設定，實際密碼以寄件信或單位網站的說明為準。</p>
 </section>
 
-<section class="tool-guide-content" aria-label="PDF 解除密碼使用說明"><h2>PDF 解除密碼可以做什麼？</h2><p>把需要開啟密碼的 PDF，用你知道的密碼解開，另存一份不用密碼的版本。報帳要印高鐵憑證、把帳單丟進記帳軟體或雲端資料夾、轉給會計或家人時，就不用每次再輸一次密碼，也不用把密碼一起傳出去。</p><h2>三步使用方法</h2><ol><li>選擇或拖進 PDF，可以一次放多份。</li><li>需要密碼的檔案，輸入開啟密碼後按 Enter。</li><li>自動下載「原檔名_無密碼.pdf」，原檔不動。</li></ol><h2>常見問題</h2><details><summary>檔案或密碼會上傳嗎？</summary><p>不會。解密在瀏覽器裡用內嵌的 qpdf 完成，頁面不連任何外部伺服器，也不記錄密碼；下載這個頁面存成 HTML，斷網雙擊也能用。</p></details><details><summary>忘記密碼可以解嗎？</summary><p>不行。這個工具不猜密碼，只處理你知道密碼、或有權處理的檔案。請看寄件信的說明，或向寄件單位查詢。</p></details><details><summary>沒有開啟密碼，但不能列印或複製文字的 PDF 呢？</summary><p>這種只有權限限制的檔案不用輸入密碼，放進來就會直接存出沒有限制的版本。</p></details><details><summary>解出來的檔案品質會變嗎？</summary><p>不會。頁數、文字、圖片都保持原樣，只拿掉加密。</p></details><details><summary>高鐵憑證解開後要貼單報帳？</summary><p>可以接著用 <a href="https://tools.donglinphoto.com/travel-expense/">交通費報帳與憑證黏貼單</a>，把票面裁切排版後列印。</p></details><details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，報帳時常要處理加密的高鐵憑證，就寫成工具。需要活動攝影時，可以到 <a href="https://donglinphoto.com">donglinphoto.com</a> 看作品與預約。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></section>
+<section class="tool-guide-content" aria-label="PDF 解除密碼使用說明"><h2>PDF 解除密碼可以做什麼？</h2><p>把需要開啟密碼的 PDF，用你知道的密碼解開，另存一份不用密碼的版本。報帳要印高鐵憑證、把帳單丟進記帳軟體或雲端資料夾、轉給會計或家人時，就不用每次再輸一次密碼，也不用把密碼一起傳出去。</p><h2>三步使用方法</h2><ol><li>選擇或拖進 PDF、zip 或整個資料夾。</li><li>需要密碼的檔案，輸入開啟密碼後按 Enter。</li><li>單份會自動下載「原檔名_無密碼.pdf」；多份按「下載全部（zip）」一次打包，原檔不動。</li></ol><h2>常見問題</h2><details><summary>檔案或密碼會上傳嗎？</summary><p>不會。解密在瀏覽器裡用內嵌的 qpdf 完成，頁面不連任何外部伺服器，也不記錄密碼；下載這個頁面存成 HTML，斷網雙擊也能用。</p></details><details><summary>忘記高鐵乘車日怎麼辦？</summary><p>高鐵電子憑證的密碼多半是乘車日 8 碼。密碼欄下方有「試高鐵乘車日期」：輸入大概的日期，它會從那天前後自動試一段區間（都在你的瀏覽器裡跑），找到就解開；留空則從今天往回找。檔名若本來就含 8 碼日期，載入時會先自動試一次。</p></details><details><summary>其他忘記的密碼可以解嗎？</summary><p>不行。除了高鐵乘車日這種有規律的日期，這個工具不猜密碼，只處理你知道密碼、或有權處理的檔案。帳單類請看寄件信的說明。</p></details><details><summary>沒有開啟密碼，但不能列印或複製文字的 PDF 呢？</summary><p>這種只有權限限制的檔案不用輸入密碼，放進來就會直接存出沒有限制的版本。</p></details><details><summary>解出來的檔案品質會變嗎？</summary><p>不會。頁數、文字、圖片都保持原樣，只拿掉加密。</p></details><details><summary>高鐵憑證解開後要貼單報帳？</summary><p>可以接著用 <a href="https://tools.donglinphoto.com/travel-expense/">交通費報帳與憑證黏貼單</a>，把票面裁切排版後列印。</p></details><details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，報帳時常要處理加密的高鐵憑證，就寫成工具。需要活動攝影時，可以到 <a href="https://donglinphoto.com">donglinphoto.com</a> 看作品與預約。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></section>
 
 <ul class="note">
 <li>只能用在你知道密碼、或有權處理的檔案。這個工具不會猜密碼。</li>
 <li>只有「禁止列印／複製」限制、沒有開啟密碼的檔案，不用輸入密碼，會直接存出無限制版本。</li>
-<li>存出的檔名是「原檔名_無密碼.pdf」。內容、頁數、品質都不變，只拿掉加密。</li>
+<li>單份下載的檔名是「原檔名_無密碼.pdf」；打包成 zip 時保留原本的資料夾與檔名。內容、頁數、品質都不變，只拿掉加密。</li>
+<li>zip 支援一般壓縮檔（含 Mac、Windows 內建壓縮）；zip 本身有設密碼的，請先用壓縮軟體解開。</li>
 <li>解密引擎：<a href="https://github.com/qpdf/qpdf" target="_blank" rel="noreferrer">qpdf</a> 11.9（Apache-2.0），以 WebAssembly 內嵌在本頁。</li>
 </ul>
 </div>
@@ -217,6 +237,200 @@ if (typeof exports === 'object' && typeof module === 'object') {
   define([], () => Module);
 </script>
 <script>
+// PDF Unlock 用的最小 zip 讀寫（瀏覽器與 Node 共用，不依賴外部套件）。
+// 讀：支援 stored / deflate、UTF-8 與 Big5 檔名；跳過資料夾與 macOS 的 __MACOSX、._ 檔。
+// 寫：一律 stored（PDF 本身已壓縮），檔名用 UTF-8。不支援 ZIP64 與加密的 zip。
+"use strict";
+
+var CRC_TABLE = (function () {
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  var c = 0xffffffff;
+  for (var i = 0; i < bytes.length; i++)
+    c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function decodeZipName(bytes, utf8Flag) {
+  if (utf8Flag) return new TextDecoder("utf-8").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch (e) {
+    try {
+      return new TextDecoder("big5").decode(bytes);
+    } catch (e2) {
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+  }
+}
+
+async function inflateRaw(bytes) {
+  var stream = new Blob([bytes])
+    .stream()
+    .pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function isJunkPath(path) {
+  return (
+    /(^|\/)__MACOSX\//.test(path) ||
+    /(^|\/)\._/.test(path) ||
+    /(^|\/)\.DS_Store$/.test(path)
+  );
+}
+
+// 回傳 [{ path, bytes }]，或 { path, error } 表示這個項目讀不出來。
+async function readZip(buf) {
+  var u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= Math.max(0, u8.length - 22 - 65535); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error("不是有效的 zip 檔");
+  var count = dv.getUint16(eocd + 10, true);
+  var cdOffset = dv.getUint32(eocd + 16, true);
+  if (count === 0xffff || cdOffset === 0xffffffff)
+    throw new Error("不支援 ZIP64（超大型 zip）");
+  var out = [];
+  var p = cdOffset;
+  for (var n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("zip 目錄損壞");
+    var flags = dv.getUint16(p + 8, true);
+    var method = dv.getUint16(p + 10, true);
+    var dosTime = dv.getUint16(p + 12, true);
+    var dosDate = dv.getUint16(p + 14, true);
+    var compSize = dv.getUint32(p + 20, true);
+    var nameLen = dv.getUint16(p + 28, true);
+    var extraLen = dv.getUint16(p + 30, true);
+    var commentLen = dv.getUint16(p + 32, true);
+    var local = dv.getUint32(p + 42, true);
+    var path = decodeZipName(
+      u8.subarray(p + 46, p + 46 + nameLen),
+      flags & 0x800,
+    );
+    p += 46 + nameLen + extraLen + commentLen;
+    if (path.endsWith("/") || isJunkPath(path)) continue;
+    var date = dosDate
+      ? new Date(
+          1980 + (dosDate >> 9),
+          ((dosDate >> 5) & 15) - 1,
+          dosDate & 31,
+          (dosTime >> 11) & 31,
+          (dosTime >> 5) & 63,
+        )
+      : null;
+    if (flags & 1) {
+      out.push({ path: path, error: "zip 本身有加密，請先用壓縮軟體解開" });
+      continue;
+    }
+    var start =
+      local +
+      30 +
+      dv.getUint16(local + 26, true) +
+      dv.getUint16(local + 28, true);
+    var data = u8.subarray(start, start + compSize);
+    try {
+      if (method === 0)
+        out.push({ path: path, bytes: data.slice(), date: date });
+      else if (method === 8)
+        out.push({ path: path, bytes: await inflateRaw(data), date: date });
+      else
+        out.push({ path: path, error: "不支援的壓縮方式（" + method + "）" });
+    } catch (e) {
+      out.push({ path: path, error: "解壓失敗" });
+    }
+  }
+  return out;
+}
+
+function dosDateTime(d) {
+  return {
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    date:
+      ((Math.max(1980, d.getFullYear()) - 1980) << 9) |
+      ((d.getMonth() + 1) << 5) |
+      d.getDate(),
+  };
+}
+
+// files: [{ path, bytes }] → Uint8Array（stored zip）
+function makeZip(files, now) {
+  var enc = new TextEncoder();
+  var dt = dosDateTime(now || new Date());
+  var locals = [];
+  var centrals = [];
+  var offset = 0;
+  files.forEach(function (f) {
+    var name = enc.encode(f.path);
+    var crc = crc32(f.bytes);
+    var size = f.bytes.length;
+    var lh = new Uint8Array(30 + name.length);
+    var lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dt.time, true);
+    lv.setUint16(12, dt.date, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, name.length, true);
+    lh.set(name, 30);
+    var ch = new Uint8Array(46 + name.length);
+    var cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x800, true);
+    cv.setUint16(12, dt.time, true);
+    cv.setUint16(14, dt.date, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(name, 46);
+    locals.push(lh, f.bytes);
+    centrals.push(ch);
+    offset += lh.length + size;
+  });
+  var cdSize = centrals.reduce(function (s, c) {
+    return s + c.length;
+  }, 0);
+  var end = new Uint8Array(22);
+  var ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  var parts = locals.concat(centrals, [end]);
+  var total = parts.reduce(function (s, x) {
+    return s + x.length;
+  }, 0);
+  var out = new Uint8Array(total);
+  var at = 0;
+  parts.forEach(function (x) {
+    out.set(x, at);
+    at += x.length;
+  });
+  return out;
+}
+</script>
+<script>
 "use strict";
 var createQpdf = Module;
 var wasmUrl = null;
@@ -258,8 +472,11 @@ async function decrypt(input, password) {
 function fmtSize(n) {
   return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB";
 }
+function baseName(path) {
+  return path.split("/").pop();
+}
 function outName(name) {
-  return name.replace(/\.pdf$/i, "") + "_無密碼.pdf";
+  return baseName(name).replace(/\.pdf$/i, "") + "_無密碼.pdf";
 }
 function el(tag, cls, text) {
   var e = document.createElement(tag);
@@ -267,12 +484,119 @@ function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+function isZipName(name) { return /\.zip$/i.test(name); }
+function isPdfName(name) { return /\.pdf$/i.test(name); }
+function today() {
+  var d = new Date();
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+}
+function ymd(d) {
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+}
+// 從檔名抓出看起來像日期的 8 碼（20xxYYDD），用來先試高鐵乘車日
+function datesFromName(name) {
+  var out = [];
+  var m = baseName(name).match(/20\d{6}/g) || [];
+  m.forEach(function (s) {
+    var mo = +s.slice(4, 6), da = +s.slice(6, 8);
+    if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31 && out.indexOf(s) < 0) out.push(s);
+  });
+  return out;
+}
+// 以 anchor（Date）為中心，產生前後 span 天的 YYYYMMDD，離 anchor 近的排前面；
+// 沒有 anchor 時，從今天往回算 span 天。
+function dateCandidates(anchor, span) {
+  var out = [];
+  if (anchor) {
+    out.push(ymd(anchor));
+    for (var k = 1; k <= span; k++) {
+      var a = new Date(anchor); a.setDate(a.getDate() - k); out.push(ymd(a));
+      var b = new Date(anchor); b.setDate(b.getDate() + k); if (b <= new Date()) out.push(ymd(b));
+    }
+  } else {
+    var t = new Date();
+    for (var j = 0; j <= span; j++) { var d = new Date(t); d.setDate(d.getDate() - j); out.push(ymd(d)); }
+  }
+  return out;
+}
 
-function addFile(file) {
+var items = [];
+var zipSources = [];
+// 這個分頁裡試成功的密碼：同一批的其他檔案會自動先試（不存檔，關掉分頁就沒了）
+var knownPasswords = [];
+var queue = Promise.resolve();
+function enqueue(fn) { queue = queue.then(fn).catch(function () {}); return queue; }
+
+var listEl = document.getElementById("list");
+var batchEl = document.getElementById("batch");
+var summaryEl = document.getElementById("summary");
+var zipBtn = document.getElementById("zip-all");
+
+function updateBatch() {
+  var c = { done: 0, plain: 0, needpw: 0, error: 0, busy: 0 };
+  items.forEach(function (it) { c[it.status] = (c[it.status] || 0) + 1; });
+  batchEl.hidden = items.length < 2 && zipSources.length === 0;
+  var parts = [];
+  if (c.done) parts.push("已解開 " + c.done + " 份");
+  if (c.plain) parts.push("本來就沒加密 " + c.plain + " 份");
+  if (c.needpw) parts.push(c.needpw + " 份還需要密碼");
+  if (c.error) parts.push(c.error + " 份無法處理");
+  if (c.busy) parts.push("處理中 " + c.busy + " 份");
+  summaryEl.textContent = parts.join("，") || "處理中…";
+  zipBtn.disabled = c.busy > 0 || c.done + c.plain === 0;
+  zipBtn.textContent = "下載全部（zip，" + (c.done + c.plain) + " 份）";
+}
+
+function zipFileName() {
+  if (zipSources.length === 1) return zipSources[0].replace(/\.zip$/i, "") + "_無密碼.zip";
+  return "無密碼PDF_" + today() + ".zip";
+}
+
+function download(bytes, name, type) {
+  var url = URL.createObjectURL(new Blob([bytes], { type: type }));
+  var a = el("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+
+zipBtn.onclick = function () {
+  var used = {};
+  var files = [];
+  items.forEach(function (it) {
+    var bytes = it.status === "done" ? it.out : it.status === "plain" ? it.bytes : null;
+    if (!bytes) return;
+    var path = it.path;
+    if (used[path]) {
+      var n = 2;
+      while (used[path.replace(/(\.pdf)?$/i, "（" + n + "）$1")]) n++;
+      path = path.replace(/(\.pdf)?$/i, "（" + n + "）$1");
+    }
+    used[path] = true;
+    files.push({ path: path, bytes: bytes });
+  });
+  download(makeZip(files), zipFileName(), "application/zip");
+};
+
+document.getElementById("clear").onclick = function () {
+  items = [];
+  zipSources = [];
+  listEl.replaceChildren();
+  updateBatch();
+};
+
+function makeCard(it) {
   var card = el("div", "card");
   var head = el("div", "head");
-  head.append(el("span", "name", file.name), el("span", "size", fmtSize(file.size)));
-  var msg = el("p", "msg", "檢查中…");
+  var dir = it.path.indexOf("/") >= 0 ? it.path.slice(0, it.path.lastIndexOf("/") + 1) : "";
+  var nameEl = el("span", "name");
+  if (dir) nameEl.append(el("span", "dir", dir));
+  nameEl.append(baseName(it.path));
+  head.append(nameEl, el("span", "size", it.bytes ? fmtSize(it.bytes.length) : ""));
+  var msg = el("p", "msg", "等待中…");
   var row = el("div", "row");
   row.hidden = true;
   var pwWrap = el("div", "pw");
@@ -280,7 +604,7 @@ function addFile(file) {
   pw.type = "password";
   pw.placeholder = "輸入開啟密碼";
   pw.autocomplete = "off";
-  pw.setAttribute("aria-label", file.name + " 的密碼");
+  pw.setAttribute("aria-label", baseName(it.path) + " 的密碼");
   pwWrap.append(pw);
   var show = el("label", "show");
   var showBox = el("input");
@@ -290,72 +614,256 @@ function addFile(file) {
   var go = el("button", "primary", "解除密碼");
   go.type = "button";
   row.append(pwWrap, show, go);
+
+  // 高鐵乘車日期：忘記日期時，自動試一段日期區間
+  var dateBox = el("details", "datetry");
+  dateBox.hidden = true;
+  var sum = el("summary", null, "忘記密碼？試高鐵乘車日期");
+  var dateRow = el("div", "date-row");
+  var dateInput = el("input");
+  dateInput.type = "date";
+  dateInput.setAttribute("aria-label", "大概的乘車日期");
+  if (it.dateHint) dateInput.value = ymd(it.dateHint).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+  var tryBtn = el("button", null, "開始試");
+  tryBtn.type = "button";
+  var stopBtn = el("button", null, "停止");
+  stopBtn.type = "button";
+  stopBtn.hidden = true;
+  dateRow.append(dateInput, tryBtn, stopBtn);
+  var dateHelp = el("p", "date-help", "輸入大概的日期會從那天前後找；留空會從今天往回找。密碼若是乘車日 8 碼（例 20261214）就能解開。");
+  dateBox.append(sum, dateRow, dateHelp);
+
   var dlRow = el("div", "row");
   dlRow.hidden = true;
-  card.append(head, msg, row, dlRow);
-  document.getElementById("list").prepend(card);
-
-  function setMsg(text, kind) { msg.textContent = text; msg.className = "msg" + (kind ? " " + kind : ""); }
-
-  function done(bytes, text) {
-    row.hidden = true;
-    setMsg(text, "ok");
-    var url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-    var a = el("a", "dl", "下載 " + outName(file.name));
-    a.href = url;
-    a.download = outName(file.name);
-    dlRow.replaceChildren(a);
-    dlRow.hidden = false;
-    a.click();
-  }
-
-  var input;
-  async function submit() {
-    if (!pw.value) { setMsg("請輸入密碼。", "err"); pw.focus(); return; }
-    go.disabled = true;
-    setMsg("解密中…");
-    try {
-      var out = await decrypt(input, pw.value);
-      if (out) done(out, "完成，已存出沒有密碼的版本。");
-      else { setMsg("密碼不對，再試一次。（大小寫、全形半形都要一樣）", "err"); pw.select(); }
-    } catch (e) {
-      setMsg("處理失敗：" + (e && e.message ? e.message : e), "err");
-    }
-    go.disabled = false;
-  }
-  go.onclick = submit;
-  pw.onkeydown = function (e) { if (e.key === "Enter") submit(); };
-
-  (async function () {
-    try {
-      input = new Uint8Array(await file.arrayBuffer());
-      var head5 = String.fromCharCode.apply(null, input.subarray(0, 1024));
-      if (head5.indexOf("%PDF-") < 0) { setMsg("這不是 PDF 檔。", "err"); return; }
-      // 空密碼打得開：不是沒加密，就是只有權限限制（沒有開啟密碼）。
-      // 打不開才需要問密碼。（--is-encrypted 在需要密碼時也會回 2，所以要先試空密碼）
-      var direct = await decrypt(input, "");
-      if (direct) {
-        var enc = await runQpdf(["--is-encrypted", "/in.pdf"], input);
-        if (enc.code !== 0) { setMsg("這份 PDF 沒有加密，不用處理。", "ok"); return; }
-        done(direct, "這份只有列印／複製限制，沒有開啟密碼。已存出無限制版本。");
-        return;
-      }
-      setMsg("這份需要開啟密碼。");
-      row.hidden = false;
-      pw.focus();
-    } catch (e) {
-      setMsg("讀取失敗：" + (e && e.message ? e.message : e), "err");
-    }
-  })();
+  card.append(head, msg, row, dateBox, dlRow);
+  listEl.append(card);
+  it.ui = { msg: msg, row: row, pw: pw, go: go, dlRow: dlRow, dateBox: dateBox, dateInput: dateInput, tryBtn: tryBtn, stopBtn: stopBtn };
+  go.onclick = function () { submitPassword(it); };
+  pw.onkeydown = function (e) { if (e.key === "Enter") submitPassword(it); };
+  tryBtn.onclick = function () { tryDates(it); };
+  stopBtn.onclick = function () { it.stopDates = true; };
 }
 
-function addFiles(files) {
-  Array.prototype.forEach.call(files, addFile);
+function setState(it, status, text, kind) {
+  it.status = status;
+  it.ui.msg.textContent = text;
+  it.ui.msg.className = "msg" + (kind ? " " + kind : "");
+  it.ui.row.hidden = status !== "needpw";
+  if (it.ui.dateBox) it.ui.dateBox.hidden = status !== "needpw";
+  updateBatch();
+}
+
+function markDone(it, out, text) {
+  it.out = out;
+  setState(it, "done", text, "ok");
+  var a = el("a", "dl small", "下載 " + outName(it.path));
+  a.href = "#";
+  a.onclick = function (e) { e.preventDefault(); download(out, outName(it.path), "application/pdf"); };
+  it.ui.dlRow.replaceChildren(a);
+  it.ui.dlRow.hidden = false;
+  if (it.autoDownload) download(out, outName(it.path), "application/pdf");
+}
+
+async function tryKnown(it) {
+  for (var i = 0; i < knownPasswords.length; i++) {
+    var out = await decrypt(it.bytes, knownPasswords[i]);
+    if (out) { markDone(it, out, "已用先前輸入的密碼解開。"); return true; }
+  }
+  return false;
+}
+
+// 一份用某個密碼解開後：記住密碼、拿同一個密碼試其他還沒解開的檔案
+async function propagate(value) {
+  if (knownPasswords.indexOf(value) < 0) knownPasswords.push(value);
+  for (var i = 0; i < items.length; i++) {
+    var other = items[i];
+    if (other.status !== "needpw") continue;
+    var o = await decrypt(other.bytes, value);
+    if (o) markDone(other, o, "已用同一個密碼解開。");
+  }
+  var next = items.find(function (x) { return x.status === "needpw"; });
+  if (next) next.ui.pw.focus();
+}
+
+async function check(it) {
+  setState(it, "busy", "檢查中…");
+  try {
+    var head = String.fromCharCode.apply(null, it.bytes.subarray(0, 1024));
+    if (head.indexOf("%PDF-") < 0) { setState(it, "error", "這不是 PDF 檔。", "err"); return; }
+    // 空密碼打得開：不是沒加密，就是只有權限限制（沒有開啟密碼）。
+    // 打不開才需要問密碼。（--is-encrypted 在需要密碼時也會回 2，所以要先試空密碼）
+    var direct = await decrypt(it.bytes, "");
+    if (direct) {
+      var enc = await runQpdf(["--is-encrypted", "/in.pdf"], it.bytes);
+      if (enc.code !== 0) { setState(it, "plain", "這份 PDF 沒有加密，不用處理。（打包 zip 時會原樣放入）", "ok"); return; }
+      markDone(it, direct, "這份只有列印／複製限制，沒有開啟密碼。已存出無限制版本。");
+      return;
+    }
+    if (await tryKnown(it)) return;
+    // 檔名裡像乘車日的 8 碼先試（高鐵電子憑證常用乘車日當密碼）
+    var named = datesFromName(it.path);
+    for (var d = 0; d < named.length; d++) {
+      var byName = await decrypt(it.bytes, named[d]);
+      if (byName) { markDone(it, byName, "已用檔名中的日期 " + named[d] + " 解開。"); await propagate(named[d]); return; }
+    }
+    setState(it, "needpw", "這份需要開啟密碼。");
+  } catch (e) {
+    setState(it, "error", "讀取失敗：" + (e && e.message ? e.message : e), "err");
+  }
+}
+
+function submitPassword(it) {
+  var value = it.ui.pw.value;
+  if (!value) { setState(it, "needpw", "請輸入密碼。", "err"); it.ui.pw.focus(); return; }
+  it.ui.go.disabled = true;
+  setState(it, "busy", "解密中…");
+  enqueue(async function () {
+    try {
+      var out = await decrypt(it.bytes, value);
+      if (out) {
+        markDone(it, out, "完成，已存出沒有密碼的版本。");
+        await propagate(value); // 同一個密碼自動試其他還沒解開的檔案
+      } else {
+        setState(it, "needpw", "密碼不對，再試一次。（大小寫、全形半形都要一樣）", "err");
+        it.ui.pw.select();
+      }
+    } catch (e) {
+      setState(it, "needpw", "處理失敗：" + (e && e.message ? e.message : e), "err");
+    }
+    it.ui.go.disabled = false;
+  });
+}
+
+// 忘記高鐵乘車日時，試一段日期區間的 YYYYMMDD（全在瀏覽器內跑，可中途停止）
+function tryDates(it) {
+  var anchor = null;
+  if (it.ui.dateInput.value) {
+    var p = it.ui.dateInput.value.split("-");
+    anchor = new Date(+p[0], +p[1] - 1, +p[2]);
+  } else if (it.dateHint) {
+    anchor = new Date(it.dateHint);
+  }
+  var span = anchor ? 120 : 200;
+  var cands = dateCandidates(anchor, span).filter(function (v) { return knownPasswords.indexOf(v) < 0; });
+  it.stopDates = false;
+  it.ui.tryBtn.hidden = true;
+  it.ui.stopBtn.hidden = false;
+  it.ui.go.disabled = true;
+  setState(it, "busy", "試日期中…");
+  enqueue(async function () {
+    for (var i = 0; i < cands.length; i++) {
+      if (it.stopDates) { setState(it, "needpw", "已停止。試到 " + cands[i] + "，還沒找到；可以改輸入密碼。", "err"); break; }
+      it.ui.msg.textContent = "試日期中… " + cands[i] + "（" + (i + 1) + "/" + cands.length + "）";
+      var out = await decrypt(it.bytes, cands[i]);
+      if (out) {
+        markDone(it, out, "找到了，乘車日 " + cands[i] + " 就是密碼。");
+        await propagate(cands[i]);
+        break;
+      }
+      if (!it.stopDates && it.status !== "done" && i === cands.length - 1) {
+        setState(it, "needpw", "這個區間（" + cands.length + " 天）都試過了，沒找到。換個大概日期再試，或直接輸入密碼。", "err");
+      }
+    }
+    it.ui.tryBtn.hidden = false;
+    it.ui.stopBtn.hidden = true;
+    it.ui.go.disabled = false;
+  });
+}
+
+function addItem(path, bytes, autoDownload, dateHint) {
+  var it = { path: path, bytes: bytes, status: "busy", autoDownload: autoDownload, dateHint: dateHint || null };
+  items.push(it);
+  makeCard(it);
+  updateBatch();
+  enqueue(function () { return check(it); });
+}
+
+function addError(path, text) {
+  var it = { path: path, bytes: null, status: "error" };
+  items.push(it);
+  makeCard(it);
+  setState(it, "error", text, "err");
+}
+
+// entries: [{ file, path }]
+async function addEntries(entries) {
+  var pdfCount = entries.filter(function (e) { return isPdfName(e.file.name); }).length;
+  var single = entries.length === 1 && pdfCount === 1;
+  for (var i = 0; i < entries.length; i++) {
+    var f = entries[i].file;
+    var path = entries[i].path || f.name;
+    if (isZipName(f.name)) {
+      zipSources.push(f.name);
+      try {
+        var list = await readZip(new Uint8Array(await f.arrayBuffer()));
+        var pdfs = 0;
+        list.forEach(function (z) {
+          if (z.error) { if (isPdfName(z.path)) addError(z.path, z.error); return; }
+          if (!isPdfName(z.path)) return;
+          pdfs++;
+          addItem(z.path, z.bytes, false, z.date);
+        });
+        if (!pdfs && !list.some(function (z) { return z.error; })) addError(f.name, "這個 zip 裡沒有 PDF。");
+      } catch (e) {
+        addError(f.name, "zip 讀取失敗：" + (e && e.message ? e.message : e));
+      }
+    } else if (isPdfName(f.name) || f.type === "application/pdf") {
+      addItem(path, new Uint8Array(await f.arrayBuffer()), single, f.lastModified ? new Date(f.lastModified) : null);
+    } else if (entries.length === 1) {
+      addError(path, "只能放 PDF 或 zip。");
+    }
+  }
+  updateBatch();
+}
+
+function fromFileList(files) {
+  return Array.prototype.map.call(files, function (f) { return { file: f, path: f.webkitRelativePath || f.name }; });
+}
+
+// 拖進資料夾時，一層層讀出裡面的檔案並保留相對路徑
+function walkEntry(entry, prefix, out) {
+  return new Promise(function (resolve) {
+    if (entry.isFile) {
+      entry.file(function (f) { out.push({ file: f, path: prefix + f.name }); resolve(); }, function () { resolve(); });
+    } else if (entry.isDirectory) {
+      var reader = entry.createReader();
+      var all = [];
+      (function more() {
+        reader.readEntries(function (batch) {
+          if (!batch.length) {
+            Promise.all(all.map(function (e) { return walkEntry(e, prefix + entry.name + "/", out); })).then(function () { resolve(); });
+          } else { all = all.concat(Array.prototype.slice.call(batch)); more(); }
+        }, function () { resolve(); });
+      })();
+    } else resolve();
+  });
+}
+
+async function fromDrop(dt) {
+  var roots = [];
+  if (dt.items && dt.items.length && dt.items[0].webkitGetAsEntry) {
+    for (var i = 0; i < dt.items.length; i++) {
+      var en = dt.items[i].webkitGetAsEntry && dt.items[i].webkitGetAsEntry();
+      if (en) roots.push(en);
+    }
+  }
+  if (!roots.length) return fromFileList(dt.files);
+  var out = [];
+  await Promise.all(roots.map(function (r) { return walkEntry(r, "", out); }));
+  out.sort(function (a, b) { return a.path.localeCompare(b.path); });
+  return out;
 }
 
 var drop = document.getElementById("drop");
 var fileInput = document.getElementById("file");
-fileInput.onchange = function () { addFiles(fileInput.files); fileInput.value = ""; };
+var folderInput = document.getElementById("folder");
+fileInput.onchange = function () { addEntries(fromFileList(fileInput.files)); fileInput.value = ""; };
+folderInput.onchange = function () {
+  var list = fromFileList(folderInput.files).sort(function (a, b) { return a.path.localeCompare(b.path); });
+  addEntries(list);
+  folderInput.value = "";
+};
+document.getElementById("pick-folder").onclick = function () { folderInput.click(); };
 drop.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } };
 ["dragenter", "dragover"].forEach(function (t) {
   window.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); });
@@ -363,7 +871,9 @@ drop.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.prev
 ["dragleave", "drop"].forEach(function (t) {
   window.addEventListener(t, function (e) { e.preventDefault(); if (t === "drop" || e.target === drop) drop.classList.remove("over"); });
 });
-window.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+window.addEventListener("drop", async function (e) {
+  if (e.dataTransfer && (e.dataTransfer.files.length || (e.dataTransfer.items && e.dataTransfer.items.length))) addEntries(await fromDrop(e.dataTransfer));
+});
 </script>
 </body>
 </html>
