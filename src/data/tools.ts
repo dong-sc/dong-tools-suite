@@ -240,4 +240,20 @@ export const tools: Tool[] = [
     category: "business",
     counterNamespace: "donglinphoto-thsr-upload",
   },
+  {
+    id: "pdf-unlock",
+    identity: {
+      logo: "/identity/pdf-unlock/logo.svg",
+      thumbnail: "/identity/pdf-unlock/thumbnail.png",
+      color: "#8B5E7A",
+      background: "#F4EAF0",
+      purpose: "解開高鐵憑證、帳單等 PDF 密碼",
+    },
+    name: "PDF Unlock",
+    label: "PDF 解除密碼",
+    description:
+      "高鐵電子憑證、信用卡帳單等加密 PDF，輸入一次密碼，存成免密碼的新檔。",
+    href: "https://tools.donglinphoto.com/pdf-unlock/",
+    category: "business",
+  },
 ];

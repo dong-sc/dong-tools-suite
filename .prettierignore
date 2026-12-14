@@ -5,5 +5,10 @@ public/og-image.png
 
 public/receipt/vendor/
 
+# PDF Unlock：由 scripts/pdf-unlock/build.mjs 產生的單檔 HTML 與第三方 qpdf
+public/pdf-unlock/
+scripts/pdf-unlock/vendor/
+scripts/pdf-unlock/template.html
+
 # Casework 共用檔沿用三個工具 repo 的格式（單引號），不套本站設定
 shared/

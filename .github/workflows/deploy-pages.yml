@@ -45,6 +45,9 @@ jobs:
       - name: Casework shared kit tests
         run: node --test tests/casework-shared.test.mjs
 
+      - name: PDF unlock tests
+        run: node --test tests/pdf-unlock.test.mjs
+
       - name: Build
         run: npm run build
 
