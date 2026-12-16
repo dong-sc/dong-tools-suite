@@ -1,5 +1,6 @@
 import { ArrowUp } from "lucide-react";
 
+import { hubAffiliate } from "@/data/tools";
 import { useTotalUsage } from "@/hooks/use-total-usage";
 
 export function Footer() {
@@ -18,6 +19,20 @@ export function Footer() {
               目前已記錄 {totalUsage.toLocaleString()} 次工具頁瀏覽。
             </p>
           )}
+          <p className="mt-3 text-xs text-neutral-400">
+            <span className="mr-2 rounded border border-neutral-200 px-1.5 py-px">
+              合作連結
+            </span>
+            <a
+              href={hubAffiliate.href}
+              target="_blank"
+              rel="sponsored noopener"
+              className="underline underline-offset-4 transition-colors hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-4"
+            >
+              {hubAffiliate.text}
+              <span className="sr-only">（另開新分頁）</span>
+            </a>
+          </p>
         </div>
         <div className="flex items-center gap-6">
           <a

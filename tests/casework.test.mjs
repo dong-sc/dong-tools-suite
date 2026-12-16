@@ -248,3 +248,36 @@ test("the author's photography links appear in the bar, the next-step card and t
   assert.doesNotMatch(plain.barHTML(plain.model("receipt")), /dtc-author/);
   assert.equal(plain.promoHTML(), "");
 });
+
+test("affiliate links render as one marked, escaped line", async () => {
+  const list = tools();
+  list[1].affiliate = { text: "Hahow <b>課</b>", href: "https://aff.test/q" };
+  list[7].affiliate = { text: "Klook", href: "https://aff.test/t" };
+  const data = buildCaseworkData(list, casework, {
+    name: "A",
+    title: "t",
+    works: "https://a.test/w",
+    booking: "https://a.test/b",
+    services: "活動",
+  });
+  assert.deepEqual(Object.keys(data.affiliates).sort(), ["quote", "thsr"]);
+  const api = await runtime(data);
+
+  const next = api.nextHTML(api.model("quote"));
+  assert.match(
+    next,
+    /<p class="dtc-af"><span>合作連結<\/span><a href="https:\/\/aff\.test\/q"[^>]*rel="sponsored noopener"/,
+  );
+  assert.match(next, /Hahow &lt;b&gt;課/);
+  assert.doesNotMatch(api.nextHTML(api.model("scope")), /dtc-af/);
+
+  // Tools outside the series show it in the promo card.
+  assert.match(api.promoHTML("thsr"), /合作連結.*Klook/);
+  assert.doesNotMatch(api.promoHTML("travel"), /dtc-af/);
+});
+
+test("affiliate links must be https", () => {
+  const list = tools();
+  list[1].affiliate = { text: "x", href: "javascript:alert(1)" };
+  assert.throws(() => buildCaseworkData(list, casework), /must be https/);
+});
