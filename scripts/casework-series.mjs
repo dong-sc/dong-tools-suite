@@ -36,7 +36,20 @@ export function buildCaseworkData(tools, casework, author = null) {
   for (const s of steps)
     if (!stages.has(s.stage))
       throw new Error(`Casework step ${s.id} has unknown stage ${s.stage}`);
-  return { name: casework.name, hub: HUB, steps, author };
+  // 合作連結：所有工具都可以有（不限系列內），依 data-tool 對應。
+  const affiliates = Object.fromEntries(
+    tools
+      .filter((tool) => tool.affiliate?.href && tool.affiliate?.text)
+      .map((tool) => {
+        if (!/^https:\/\//.test(tool.affiliate.href))
+          throw new Error(`Affiliate link for ${tool.id} must be https`);
+        return [
+          tool.id,
+          { text: tool.affiliate.text, href: tool.affiliate.href },
+        ];
+      }),
+  );
+  return { name: casework.name, hub: HUB, steps, author, affiliates };
 }
 
 export async function renderSeriesScript(data) {

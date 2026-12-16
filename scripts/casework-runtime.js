@@ -17,6 +17,10 @@
  * and in any <div data-dlp-promo></div> slot. Pages outside the series can load this file
  * without data-tool just to fill that slot. Nothing here ever goes into printed documents.
  *
+ * A tool with an affiliate link in tools.ts gets one plain-text line marked「合作連結」:
+ * inside the promo slot when the page has one, otherwise in the next-step card.
+ * It is a normal link (rel="sponsored"); no tracking script is loaded.
+ *
  * Nothing here is required for a tool to work. If this file fails to load, the tool simply
  * shows no series bar.
  */
@@ -75,6 +79,7 @@
     if (!next.length)
       return (
         authorLine() +
+        affiliateLine(current.id, "next") +
         `<p class="dtc-k">${esc(CASEWORK.name)} ${pad(current.step)} / ${pad(total)} 完成</p>
 <p class="dtc-t">這個案子的文件都齊了。</p>
 <p class="dtc-w">${link({ href: `${CASEWORK.hub}#casework` }, `回到 ${esc(CASEWORK.name)}`)}</p>`
@@ -82,7 +87,7 @@
     const when = next.map((s) => `${pad(s.step)}：${esc(s.when)}`).join("；");
     return `<p class="dtc-k">${esc(CASEWORK.name)} ${pad(current.step)} ${esc(current.verb)}完成</p>
 <p class="dtc-t">下一步：${either(next)}</p>
-<p class="dtc-w">${next.length > 1 ? "擇一即可。" : ""}${when}</p>${authorLine()}`;
+<p class="dtc-w">${next.length > 1 ? "擇一即可。" : ""}${when}</p>${authorLine()}${affiliateLine(current.id, "next")}`;
   }
 
   const A = CASEWORK.author;
@@ -100,12 +105,27 @@
       ? `<p class="dtc-a">做這套工具的人平常在拍${esc(A.services)}。${out(A.works, "看作品")}・${out(A.booking, "談拍攝合作")}</p>`
       : "";
   }
+  /**
+   * One「合作連結」line for a tool. In the next-step card it is left out when the page
+   * has a promo slot, because the slot already shows it.
+   */
+  function affiliateLine(id, where) {
+    const af = (CASEWORK.affiliates || {})[id];
+    if (!af) return "";
+    if (
+      where === "next" &&
+      typeof document !== "undefined" &&
+      document.querySelector?.("[data-dlp-promo]")
+    )
+      return "";
+    return `<p class="dtc-af"><span>合作連結</span><a href="${esc(af.href)}" target="_blank" rel="sponsored noopener">${esc(af.text)}${external}</a></p>`;
+  }
   /** The author card for [data-dlp-promo] slots. */
-  function promoHTML() {
+  function promoHTML(id = toolId) {
     if (!A) return "";
     return `<div><p class="dtc-k">${esc(A.name)}</p>
 <h2 class="dtc-t">${esc(A.title)}</h2></div>
-<p class="dtc-cta">${out(A.works, "看攝影作品")}${out(A.booking, "談拍攝合作")}</p>`;
+<p class="dtc-cta">${out(A.works, "看攝影作品")}${out(A.booking, "談拍攝合作")}</p>${affiliateLine(id, "promo")}`;
   }
 
   const CSS = `.dtc-bar{flex:none;border-bottom:1px solid #e4e4dc;background:#fafaf6;color:#3f4540;font:12px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
@@ -130,10 +150,11 @@
 .dtc-a{margin-top:10px!important;padding-top:10px;border-top:1px solid #ecece4;font-size:12px;color:#6b6e60}.dtc-a a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .dtc-promo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:28px 0;padding:14px 18px;border:1px solid #dfe0d6;border-radius:12px;background:#fff;color:#2b2d26;font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif}
 .dtc-promo p,.dtc-promo h2{margin:0}.dtc-promo .dtc-t{margin-top:2px!important;font-size:15px;line-height:1.4}
+.dtc-af{flex-basis:100%;margin-top:10px!important;padding-top:10px;border-top:1px solid #ecece4;font-size:12px;color:#6b6e60}.dtc-af span{margin-right:8px;padding:1px 6px;border:1px solid #dfe0d6;border-radius:4px;font-size:11px}.dtc-af a{color:inherit;text-decoration:underline;text-underline-offset:3px}.dtc-af a:hover{color:#111}
 .dtc-cta{display:flex;flex-wrap:wrap;gap:8px}.dtc-cta a{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;font-size:13px;border:1px solid #c9cbbf;border-radius:999px;color:#202724;text-decoration:none;font-weight:600}.dtc-cta a:first-child{border-color:#202724;background:#202724;color:#fff}.dtc-cta a:hover{border-color:#202724}.dtc-promo a:focus-visible{outline:2px solid #202724;outline-offset:3px}
 @media(max-width:760px){.dtc-inner{padding:6px 16px}.dtc-links{margin-left:0;width:100%}.dtc-links+.dtc-author{padding-left:0;border-left:0}}
-@media(prefers-color-scheme:dark){.dtc-bar{border-bottom-color:#33352f;background:#1a1b18;color:#c9cac2}.dtc-bar a:hover,.dtc-name,.dtc-pos b{color:#f2f2ec!important}.dtc-bar a:focus-visible,.dtc-next a:focus-visible{outline-color:#e7e7e1}.dtc-dots a{background:#3a3c35}.dtc-dots a:hover,.dtc-dots a[aria-current]{filter:brightness(1.55) saturate(.9)}.dtc-next{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-k,.dtc-w,.dtc-close,.dtc-a,.dtc-author{color:#a5a79d!important}.dtc-a,.dtc-links+.dtc-author{border-color:#33352f}.dtc-promo{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-cta a{border-color:#4a4c44;color:#e7e7e1}.dtc-cta a:first-child{border-color:#e7e7e1;background:#e7e7e1;color:#111}.dtc-promo a:focus-visible{outline-color:#e7e7e1}.dtc-close:hover{background:#262823;color:#fff}.dtc-close:focus-visible{outline-color:#e7e7e1}}
-@media print{.dtc-bar,.dtc-next,.dtc-promo,[data-dlp-promo]{display:none!important}}`;
+@media(prefers-color-scheme:dark){.dtc-bar{border-bottom-color:#33352f;background:#1a1b18;color:#c9cac2}.dtc-bar a:hover,.dtc-name,.dtc-pos b{color:#f2f2ec!important}.dtc-bar a:focus-visible,.dtc-next a:focus-visible{outline-color:#e7e7e1}.dtc-dots a{background:#3a3c35}.dtc-dots a:hover,.dtc-dots a[aria-current]{filter:brightness(1.55) saturate(.9)}.dtc-next{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-k,.dtc-w,.dtc-close,.dtc-a,.dtc-author{color:#a5a79d!important}.dtc-a,.dtc-links+.dtc-author{border-color:#33352f}.dtc-promo{border-color:#33352f;background:#1d1f1b;color:#e7e7e1}.dtc-af{border-color:#33352f;color:#a5a79d}.dtc-af span{border-color:#4a4c44}.dtc-af a:hover{color:#fff}.dtc-cta a{border-color:#4a4c44;color:#e7e7e1}.dtc-cta a:first-child{border-color:#e7e7e1;background:#e7e7e1;color:#111}.dtc-promo a:focus-visible{outline-color:#e7e7e1}.dtc-close:hover{background:#262823;color:#fff}.dtc-close:focus-visible{outline-color:#e7e7e1}}
+@media print{.dtc-bar,.dtc-next,.dtc-promo,.dtc-af,[data-dlp-promo]{display:none!important}}`;
 
   function injectStyle() {
     if (document.getElementById("dtc-style")) return;
@@ -213,6 +234,7 @@
     barHTML,
     nextHTML,
     promoHTML,
+    affiliateLine,
     mountBar,
     showNext,
     mountPromo,

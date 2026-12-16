@@ -38,6 +38,27 @@ export const author = {
   body: "主要拍活動、舞台與記者會現場。報價、請款這些事重複久了，就順手寫成工具，把麻煩處理掉，剩下的時間拿去把照片拍好。",
 };
 
+/**
+ * 聯盟（合作）連結：只放一條純文字連結，不載入任何追蹤程式。
+ * 出現在工具的完成提示或頁尾作者區塊，旁邊標「合作連結」。連結來源見 docs/affiliate-links.md。
+ */
+export type Affiliate = {
+  /** 連結文字，品牌名放最前面 */
+  text: string;
+  href: string;
+};
+
+const hahow: Affiliate = {
+  text: "Hahow 好學校：接案、設計與行銷線上課",
+  href: "https://product.mchannles.com/3bJzP",
+};
+
+/** 首頁頁尾的合作連結 */
+export const hubAffiliate: Affiliate = {
+  text: "ANKER：外拍、出差用的行動電源與充電器",
+  href: "https://whitehippo.net/3bJzQ",
+};
+
 export type Tool = {
   id: string;
   name: string;
@@ -57,6 +78,8 @@ export type Tool = {
   series?: CaseworkStep;
   /** 該工具在 Abacus 上的計數 namespace，頁尾的總使用次數由這些加總而來 */
   counterNamespace?: string;
+  /** 合作連結，見 Affiliate */
+  affiliate?: Affiliate;
 };
 
 // Layout 是主打工具（featured），編號 00。
@@ -94,6 +117,7 @@ export const tools: Tool[] = [
     href: "https://quote.donglinphoto.com",
     category: "business",
     counterNamespace: "donglinphoto-quote",
+    affiliate: hahow,
     series: {
       step: 1,
       stage: "pitch",
@@ -118,6 +142,7 @@ export const tools: Tool[] = [
     href: "https://scope.donglinphoto.com",
     category: "business",
     counterNamespace: "donglinphoto-scope",
+    affiliate: hahow,
     series: {
       step: 2,
       stage: "pitch",
@@ -142,6 +167,7 @@ export const tools: Tool[] = [
     href: "https://payment.donglinphoto.com",
     category: "business",
     counterNamespace: "donglinphoto-payment",
+    affiliate: hahow,
     series: {
       step: 3,
       stage: "collect",
@@ -214,6 +240,10 @@ export const tools: Tool[] = [
     description: "整理活動與交通費用，列印憑證黏貼單與高鐵裁切頁。",
     href: "https://tools.donglinphoto.com/travel-expense/",
     counterNamespace: "donglinphoto-travel-expense",
+    affiliate: {
+      text: "台灣大車隊 55688：App 叫車，乘車紀錄方便報帳",
+      href: "https://www1.gamepark.com.tw/3bJz3",
+    },
     category: "business",
     series: {
       step: 6,
@@ -239,6 +269,10 @@ export const tools: Tool[] = [
     href: "https://tools.donglinphoto.com/thsr-upload/",
     category: "business",
     counterNamespace: "donglinphoto-thsr-upload",
+    affiliate: {
+      text: "Klook：線上訂高鐵票與交通票券",
+      href: "https://igamepark.biz/3bJzN",
+    },
   },
   {
     id: "pdf-unlock",
