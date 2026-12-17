@@ -129,134 +129,152 @@
   }
 }
 
-/* Identity v1: every tool shares a 16:10 frame; geometry carries recognition. */
-.tools-family-grid {
+/* Bento: every tool on the first screen. The featured tool takes a 2×2 cell. */
+.tools-bento {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 172px;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.tool-card {
+.tools-bento li {
+  display: flex;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    transform 350ms ease,
+    opacity 350ms ease;
+}
+.tools-bento.is-visible li {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tools-bento li.is-featured {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.tool-tile {
   position: relative;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  aspect-ratio: 8 / 5;
   min-width: 0;
-  width: 100%;
-  padding: 20px 24px;
+  padding: 14px 16px 16px;
   border: 1px solid transparent;
   border-radius: 14px;
   background: var(--tool-paper);
   color: var(--tool-ink);
   text-decoration: none;
-  opacity: 0;
-  transform: translateY(12px);
   transition:
-    transform 350ms ease,
-    opacity 350ms ease,
+    transform 200ms ease,
     border-color 200ms ease;
 }
-.tool-card.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-.tool-card:hover {
+.tool-tile:hover {
   transform: translateY(-3px);
   border-color: var(--tool-ink);
 }
-.tool-card:focus-visible {
+.tool-tile:active {
+  transform: scale(0.98);
+}
+.tool-tile:focus-visible {
   outline: 2px solid #202724;
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
-.tool-art {
-  flex: 1;
-}
-.tool-meta {
+.tool-tile-meta {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 1px;
 }
-.tool-logo {
-  width: 64px;
-  height: 64px;
-  margin-top: 16px;
+.tool-tile-arrow {
+  width: 16px;
+  height: 16px;
+  opacity: 0.35;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
 }
-.tool-arrow {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  bottom: 24px;
-  right: 24px;
+.tool-tile:hover .tool-tile-arrow,
+.tool-tile:focus-visible .tool-tile-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
 }
-.tool-copy {
-  padding-top: 18px;
-  padding-right: 24px;
+.tool-tile-logo {
+  width: 36px;
+  height: 36px;
+  margin-top: 10px;
 }
-.tool-copy h3 {
-  font-size: 27px;
+.tool-tile-copy {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+.tool-tile-name {
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.8px;
-  line-height: 1.1;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
 }
-.tool-copy p {
+.tool-tile-label {
+  margin-top: 4px;
   color: #4a514c;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.is-featured .tool-tile {
+  padding: 20px 24px 24px;
+}
+.is-featured .tool-tile-arrow {
+  width: 22px;
+  height: 22px;
+}
+.is-featured .tool-tile-logo {
+  width: 72px;
+  height: 72px;
+  margin-top: 20px;
+}
+.is-featured .tool-tile-name {
+  font-size: 34px;
+  letter-spacing: -1px;
+}
+.is-featured .tool-tile-label {
   margin-top: 8px;
+  font-size: 15px;
 }
 @media (max-width: 1120px) {
-  .tools-family-grid {
+  .tools-bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .tools-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 148px;
+    gap: 10px;
   }
-}
-@media (max-width: 760px) {
-  .tools-family-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  .tools-bento li.is-featured {
+    grid-row: span 1;
   }
-  .tool-card {
-    padding: 20px 24px;
-    min-height: 215px;
+  .is-featured .tool-tile {
+    padding: 14px 16px 16px;
   }
-}
-
-@media (max-width: 360px) {
-  .tool-card {
-    min-height: 0;
-    padding: 16px;
+  .is-featured .tool-tile-logo {
+    width: 36px;
+    height: 36px;
+    margin-top: 10px;
   }
-  .tool-logo {
-    width: 48px;
-    height: 48px;
-    margin-top: 12px;
+  .is-featured .tool-tile-name {
+    font-size: 22px;
+    letter-spacing: -0.6px;
   }
-  .tool-copy {
-    padding-top: 12px;
-  }
-  .tool-copy h3 {
-    font-size: 25px;
-  }
-  .tool-copy p {
+  .is-featured .tool-tile-label {
+    margin-top: 4px;
     font-size: 13px;
-    margin-top: 6px;
-  }
-  .tool-arrow {
-    bottom: 16px;
-    right: 16px;
-  }
-}
-
-/* Featured tool: the 00 card with a short note beside it. */
-.featured-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 20px 40px;
-  align-items: center;
-}
-@media (max-width: 760px) {
-  .featured-row {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
