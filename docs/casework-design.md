@@ -215,6 +215,11 @@ function rocDate(iso, long = false) {
 - 每份文件有 `sent` 布林值。按鈕「標記已送出」（領據為「標記已開立」）需 `confirm()`；標記後表單 `fieldset disabled`，並顯示提示框「已標記送出。修改前請先按『恢復編輯』」。
 - 列印不等於送出；列印按鈕在鎖定時仍可用。
 
+### 7.3.1 開始清單與按住刪除
+
+- 第一份文件上方顯示開始清單（`StartChecklist`）：填我方資料、填對象、輸出 PDF 三步與進度環。三步做完或按「略過」後不再出現；有兩份以上文件時也不顯示。只在 localStorage 記一個 `<storageKey>:started` 旗標。
+- 刪除改為按住約一秒（`HoldButton`），底色填滿後直接刪除，不跳確認視窗。鍵盤與輔助工具仍走原本的確認視窗。
+
 ### 7.4 儲存與備份
 
 - localStorage key：`dong-tools:<tool>:v2`；格式
