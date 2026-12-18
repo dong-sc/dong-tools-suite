@@ -4,75 +4,72 @@ import { useReveal } from "@/hooks/use-reveal";
 import { tools, type Tool } from "@/data/tools";
 import { CaseworkSection } from "@/components/site/CaseworkSection";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const featuredTools = tools.filter((tool) => tool.featured);
+const otherTools = tools.filter((tool) => !tool.featured && !tool.series);
 
-// 首屏直接列出全部工具：主打工具佔大格，Casework 依編號，其餘排在後面。
-const bentoTools = [
-  ...tools.filter((tool) => tool.featured),
-  ...tools
-    .filter((tool) => !tool.featured && tool.series)
-    .sort((a, b) => a.series!.step - b.series!.step),
-  ...tools.filter((tool) => !tool.featured && !tool.series),
-];
-
-function numberOf(tool: Tool) {
-  if (tool.featured) return "00";
-  return tool.series ? pad(tool.series.step) : undefined;
-}
-
-function ToolTile({ tool, index }: { tool: Tool; index: number }) {
-  const number = numberOf(tool);
+function ToolCard({
+  tool,
+  index,
+  number,
+}: {
+  tool: Tool;
+  index: number;
+  number?: string;
+}) {
+  const { ref, visible } = useReveal<HTMLAnchorElement>();
   return (
-    <li
-      className={tool.featured ? "is-featured" : undefined}
-      style={{ transitionDelay: `${index * 35}ms` }}
+    <a
+      ref={ref}
+      href={tool.href}
+      target="_blank"
+      rel="noreferrer"
+      style={
+        {
+          "--tool-ink": tool.identity.color,
+          "--tool-paper": tool.identity.background,
+          transitionDelay: `${index * 40}ms`,
+        } as CSSProperties
+      }
+      className={`tool-card group ${visible ? "is-visible" : ""}`}
     >
-      <a
-        href={tool.href}
-        target="_blank"
-        rel="noreferrer"
-        className="tool-tile"
-        style={
-          {
-            "--tool-ink": tool.identity.color,
-            "--tool-paper": tool.identity.background,
-          } as CSSProperties
-        }
-      >
-        <span className="tool-tile-meta" aria-hidden="true">
-          <span>{number ?? "DONG TOOLS"}</span>
-          <ArrowUpRight className="tool-tile-arrow" strokeWidth={1.6} />
-        </span>
+      <div className="tool-art" aria-hidden="true">
+        <div className="tool-meta">
+          <span>DONG TOOLS</span>
+          {number && <span>{number}</span>}
+        </div>
         <img
-          className="tool-tile-logo"
+          className="tool-logo"
           src={tool.identity.logo}
           alt=""
           width="64"
           height="64"
         />
-        <span className="tool-tile-copy">
-          <span className="tool-tile-name">{tool.name}</span>
-          <span className="tool-tile-label">
-            {tool.featured ? tool.identity.purpose : tool.label}
-          </span>
-        </span>
+        <ArrowUpRight className="tool-arrow" strokeWidth={1.6} />
+      </div>
+      <div className="tool-copy">
+        <h3>
+          {tool.name}
+          <span className="sr-only">：{tool.label}</span>
+        </h3>
+        <p>{tool.identity.purpose}</p>
         <span className="sr-only">{tool.description}（另開新分頁）</span>
-      </a>
-    </li>
+      </div>
+    </a>
   );
 }
 
-export function ToolsGrid() {
-  const { ref, visible } = useReveal<HTMLUListElement>();
+const eyebrow =
+  "text-xs font-medium uppercase tracking-[0.16em] text-neutral-400";
 
+export function ToolsGrid() {
   if (tools.length === 0)
     return (
       <section
         id="tools"
         aria-labelledby="tools-title"
-        className="scroll-mt-20"
+        className="scroll-mt-20 border-y border-neutral-200/70 bg-neutral-50/70"
       >
-        <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-6 sm:pb-28">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-28">
           <h2 id="tools-title" className="sr-only">
             現在可以使用的工具
           </h2>
@@ -97,25 +94,56 @@ export function ToolsGrid() {
       <section
         id="tools"
         aria-labelledby="tools-title"
-        className="scroll-mt-20"
+        className="scroll-mt-20 border-y border-neutral-200/70 bg-neutral-50/70"
       >
-        <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-6 sm:pb-24">
-          <h2 id="tools-title" className="sr-only">
-            現在可以使用的工具
-          </h2>
-          <ul
-            ref={ref}
-            className={`tools-bento ${visible ? "is-visible" : ""}`}
-            aria-label={`全部 ${tools.length} 個工具`}
-          >
-            {bentoTools.map((tool, index) => (
-              <ToolTile key={tool.id} tool={tool} index={index} />
-            ))}
-          </ul>
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 sm:py-28">
+          <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className={eyebrow}>Available now</p>
+              <h2
+                id="tools-title"
+                className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-neutral-950 sm:text-4xl"
+              >
+                現在可以使用的工具
+              </h2>
+            </div>
+          </div>
+          {featuredTools.map((tool, index) => (
+            <div key={tool.id} className="featured-row">
+              <ToolCard tool={tool} index={index} number="00" />
+              <div className="featured-copy">
+                <p className="text-balance text-2xl font-semibold leading-snug tracking-[-0.03em] text-neutral-950 sm:text-3xl">
+                  {tool.label}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       <CaseworkSection />
+
+      <section
+        aria-labelledby="other-tools-title"
+        className="border-y border-neutral-200/70 bg-neutral-50/70"
+      >
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
+          <div className="mb-8">
+            <p className={eyebrow}>More</p>
+            <h2
+              id="other-tools-title"
+              className="mt-3 text-2xl font-semibold tracking-[-0.035em] text-neutral-950 sm:text-3xl"
+            >
+              其他工具
+            </h2>
+          </div>
+          <div className="tools-family-grid">
+            {otherTools.map((tool, index) => (
+              <ToolCard key={tool.id} tool={tool} index={index} />
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
