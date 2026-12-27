@@ -28,6 +28,7 @@ const {
   bankNormalize,
   bankLabel,
   accountLabel,
+  digitsOnly,
 } = context;
 
 const receipt = (over = {}) => ({
@@ -113,6 +114,49 @@ test("part-time salary withholding follows the 115 threshold", () => {
     amount(40000, { category: "50", residency: "nonresident" }).tax,
     2400,
   );
+});
+
+test("thresholds follow the year of the receipt date", () => {
+  const y116 = { category: "50", date: "2027-01-05" };
+  assert.equal(amount(30899, y116).nhi, 0);
+  assert.equal(amount(30900, y116).nhi, 652);
+  assert.equal(amount(30000, { category: "50", date: "2026-12-31" }).nhi, 633);
+  assert.equal(amount(90501, y116).tax, 4525);
+  assert.match(amount(90500, y116).taxNote, /116 年度/);
+  // Non-resident 6% band is 1.5x the monthly minimum wage: 46,350 from 2027.
+  const abroad = { ...y116, residency: "nonresident" };
+  assert.equal(amount(46350, abroad).taxRate, "6%");
+  assert.equal(amount(46351, abroad).taxRate, "18%");
+});
+
+test("years without published thresholds fall back with a reminder", () => {
+  const later = receipt({ date: "2028-01-05" });
+  assert.equal(calc(later).nhi, 422);
+  assert.ok(issues(later, profile()).warn.some((w) => /117 年度/.test(w)));
+  assert.ok(payerIssues(later).warn.some((w) => /117 年度/.test(w)));
+  assert.ok(!issues(receipt(), profile()).warn.some((w) => /門檻/.test(w)));
+});
+
+test("non-resident writing and lecture fees up to NT$5,000 are exempt", () => {
+  const abroad = { category: "9B", residency: "nonresident" };
+  assert.equal(amount(5000, abroad).tax, 0);
+  assert.equal(amount(5001, abroad).tax, 1000);
+  assert.equal(amount(5000, { ...abroad, category: "9A" }).tax, 1000);
+});
+
+test("pasted amounts keep their value", () => {
+  assert.equal(digitsOnly("15,000.00"), "15000");
+  assert.equal(digitsOnly("NT$ 15,000"), "15000");
+  assert.equal(digitsOnly("１５，０００"), "15000");
+  assert.equal(digitsOnly("12345678901"), "123456789");
+  assert.equal(digitsOnly("1234-5678", 8), "12345678");
+});
+
+test("long receipts flow to a second page instead of being cut", () => {
+  const css = script.match(/const PRINT_CSS=`([\s\S]*?)`;/)[1];
+  const sheet = css.match(/\.sheet\{([^}]*)\}/)[1];
+  assert.match(sheet, /min-height:296\.5mm/);
+  assert.doesNotMatch(sheet, /overflow:hidden|(^|;)height:/);
 });
 
 test("reimbursed expenses stay outside income", () => {
